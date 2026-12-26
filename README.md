@@ -1,0 +1,147 @@
+# Developer Mastery Progress Tracker
+
+> **📖 Live Reader App:** [https://shreyam14.github.io/dev-mastery-hub/](https://shreyam14.github.io/dev-mastery-hub/)  
+> *(Tip: Open on your phone and tap **Add to Home Screen** for 1-tap daily reading — no chat scrolling required!)*
+
+> [!TIP]
+> This README is your living daily log across all 4 automated 5-minute tracks. Every scheduled run automatically updates the **Dashboard**, **Phase Checklists**, **Daily Log**, **AWS \$0 Cleanup Audit**, and **LeetCode Pattern Tracker**, then pushes straight to GitHub and GitHub Pages.
+
+**Started:** December 26, 2026 · **Time Zone:** `Asia/Kolkata` (IST) · **Primary Languages:** TypeScript, SQL/JSON, AWS CLI
+
+---
+
+## Track Dashboard
+
+| Track | Tag | Schedule (IST) | Current Day | Current Phase | Completed | Quick Checks | Last Updated | Next Run |
+| :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- | :--- |
+| AWS Master Engineer | `☁️ [AWS]` | 8:00 AM daily | Day 0 | Phase 1: Foundations | 0 | 0 | 2026-12-26 (setup) | Dec 27, 8:00 AM |
+| React + Next.js | `⚛️ [REACT-NEXT]` | 9:00 AM daily | Day 0 | Phase 1: Modern React & TS | 0 | 0 | 2026-12-26 (setup) | Dec 27, 9:00 AM |
+| Coveo | `🔎 [COVEO]` | 1:00 PM daily | Day 0 | Phase 1: Platform Foundations | 0 | 0 | 2026-12-26 (setup) | Dec 27, 1:00 PM |
+| LeetCode (TypeScript) | `🧠 [LEETCODE]` | 7:00 PM daily | Day 1 | Phase 1: Arrays & Hashing | 0 | 0 | 2026-12-26 | Dec 27, 7:00 PM |
+
+---
+
+## Learning Architecture
+
+```mermaid
+flowchart LR
+  subgraph Daily["Daily 5-Min Tracks (IST)"]
+    A["8:00 AM - AWS"] --> D["Daily Log & Dashboard"]
+    R["9:00 AM - React + Next.js"] --> D
+    C["1:00 PM - Coveo"] --> D
+    L["7:00 PM - LeetCode TS"] --> D
+  end
+  D --> P["GitHub Pages Reader"]
+  D --> W["Weekly Review & Drills"]
+```
+
+---
+
+## Phase Milestone Checklists
+
+### ☁️ AWS Master Engineer
+- [ ] **Phase 1 (Days 1–12):** Foundations, Billing Safety & IAM
+- [ ] **Phase 2 (Days 13–28):** Compute & Storage (EC2, EBS, S3, EFS, ASG, ALB)
+- [ ] **Phase 3 (Days 29–42):** Networking (VPC, Subnets, Routes, Route 53, CloudFront, WAF)
+- [ ] **Phase 4 (Days 43–54):** Databases & Caching (RDS, Aurora, DynamoDB, ElastiCache)
+- [ ] **Phase 5 (Days 55–70):** Serverless & Event-Driven (Lambda, API GW, SQS, SNS, EventBridge, Step Functions)
+- [ ] **Phase 6 (Days 71–88):** Containers, IaC & DevOps (Docker, ECR, ECS, EKS, CloudFormation, CI/CD)
+- [ ] **Phase 7 (Days 89–100):** Observability, Governance & FinOps (CloudWatch, CloudTrail, KMS, SCPs)
+- [ ] **Phase 8 (Days 101+):** Production Capstones & Incident Drills
+
+### ⚛️ React + Next.js (TypeScript)
+- [ ] **Phase 1 (Days 1–12):** Modern React & TypeScript Foundations
+- [ ] **Phase 2 (Days 13–24):** Performance, Suspense & React 19 Patterns
+- [ ] **Phase 3 (Days 25–42):** Next.js App Router Core (RSC, Caching, Server Actions, Streaming)
+- [ ] **Phase 4 (Days 43–60):** Production Next.js (Auth, Zod, Testing, Vitals, Security, Deploy)
+- [ ] **Phase 5 (Days 61+):** End-to-End Capstones & Frontend System Design
+
+### 🔎 Coveo
+- [ ] **Phase 1 (Days 1–10):** Platform Mental Model, Fields, Search API & Late Binding
+- [ ] **Phase 2 (Days 11–20):** Indexing, Connectors, Push/Stream API & Python IPEs
+- [ ] **Phase 3 (Days 21–38):** Coveo Headless + React/Next.js, Token Minting & Analytics
+- [ ] **Phase 4 (Days 39–52):** Query Pipelines, ML (ART/QS/DNE), A/B Tests & RGA/RAG
+- [ ] **Phase 5 (Days 53+):** Debugging Playbooks, Multi-Tenant Architecture & Capstones
+
+### 🧠 LeetCode (TypeScript)
+- [ ] **Phase 1 (Days 1–12):** Arrays, Hashing & Two Pointers
+- [ ] **Phase 2 (Days 13–22):** Sliding Window, Stack & Monotonic Stack
+- [ ] **Phase 3 (Days 23–34):** Binary Search & Linked Lists
+- [ ] **Phase 4 (Days 35–48):** Trees, Tries & BFS/DFS
+- [ ] **Phase 5 (Days 49–62):** Heaps, Backtracking & Intervals
+- [ ] **Phase 6 (Days 63–76):** Graphs, Union-Find & Topological Sort
+- [ ] **Phase 7 (Days 77–96):** Greedy & Dynamic Programming (1D/2D)
+- [ ] **Phase 8 (Days 97+):** Hard Mastery, Bit Manipulation & Timed Mock Sets
+
+---
+
+## Daily Progress Log
+
+*Newest entries are added at the top.*
+
+**Status Legend:** `🆕 Delivered` · `✅ Done` · `🔁 Review` · `⏭️ Skipped` · `🚧 Stuck`
+
+| Date (IST) | Track | Day | Topic / Problem | Status | Micro-Project | Quick Check | Key Takeaway / Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 2026-12-26 | `🧠 [LEETCODE]` | Day 1 | Two Sum (LC #1) — Arrays & Hashing (Easy) | 🆕 Delivered | — | Pending | Complement lookup via `Map` in O(n) |
+| 2026-12-26 | ALL | Setup | Automated 4-track dev curriculum + progress tracker + GitHub Pages reader initialized | ✅ Done | — | — | Staggered at 8 AM, 9 AM, 1 PM, 7 PM IST |
+
+---
+
+## AWS \$0 Cleanup Audit Log
+
+> [!IMPORTANT]
+> Any AWS lesson that creates real resources must be recorded here until verified deleted (`✅ Cleaned`). Read-only or simulated labs don't need an entry.
+
+| Date (IST) | Day | Resource(s) Created | Region | Cleanup Status | Verified By |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| — | — | *(None created yet)* | — | — | — |
+
+---
+
+## LeetCode Pattern Tracker (TypeScript)
+
+| Pattern | Easy | Medium | Hard | Confidence (1–5) | Last Problem |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| Arrays & Hashing | 0 | 0 | 0 | — | Two Sum (LC #1) *(pending)* |
+| Two Pointers | 0 | 0 | 0 | — | — |
+| Sliding Window | 0 | 0 | 0 | — | — |
+| Stack / Monotonic Stack | 0 | 0 | 0 | — | — |
+| Binary Search | 0 | 0 | 0 | — | — |
+| Linked Lists | 0 | 0 | 0 | — | — |
+| Trees / Tries | 0 | 0 | 0 | — | — |
+| Heaps / Priority Queue | 0 | 0 | 0 | — | — |
+| Backtracking | 0 | 0 | 0 | — | — |
+| Intervals | 0 | 0 | 0 | — | — |
+| Graphs / Union-Find / Topo Sort | 0 | 0 | 0 | — | — |
+| Greedy | 0 | 0 | 0 | — | — |
+| Dynamic Programming (1D/2D) | 0 | 0 | 0 | — | — |
+| Bit Manipulation / Math | 0 | 0 | 0 | — | — |
+
+---
+
+## Weekly Review Log
+
+*Copy this template at the end of each week (or reply `"weekly review"` in Antigravity chat to generate it from your logs).*
+
+```markdown
+### Week X — YYYY-MM-DD to YYYY-MM-DD
+- **Lessons completed:** AWS ( /7) · React+Next.js ( /7) · Coveo ( /7) · LeetCode ( /7)
+- **Biggest win:** 
+- **Topics needing review / spaced repetition:** 
+- **Micro-projects shipped:** 
+- **AWS $0 check:** All lab resources cleaned up? [Yes / No]
+- **Focus for next week:** 
+```
+
+---
+
+## Quick Mobile Reply Shortcuts
+
+Reply in Antigravity chat anytime (optionally with the track tag, e.g. `[AWS]` or `[LEETCODE]`):
+- `"done"` — marks today's lesson completed in the log
+- `"<your answer>"` — submits your Quick Check / solution for review and logs it
+- `"stuck"` or `"hint"` — records a review marker and sends a simpler breakdown or hint
+- `"deeper"` or `"harder"` — saves a note to push the next lesson further
+- `"log: <takeaway>"` — records your own takeaway note in the Daily Progress Log
+- `"weekly review"` — generates your weekly summary right from this tracker

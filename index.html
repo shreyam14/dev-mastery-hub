@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Dev Mastery" />
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+  <title>Daily Dev Mastery Reader</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --placeholder: #94a3b8;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --accent: #6366f1;
+      --success: #059669;
+      --warning: #d97706;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --inline-code-bg: #eef2f7;
+      --inline-code-text: #1e293b;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #263244;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --placeholder: #64748b;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --accent: #818cf8;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --code-bg: #020617;
+      --code-text: #e2e8f0;
+      --inline-code-bg: #1e293b;
+      --inline-code-text: #e2e8f0;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+      padding-bottom: env(safe-area-inset-bottom, 24px);
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 14px 14px 32px; }
+    @media (min-width: 640px) { .container { padding: 22px 24px 48px; } }
+
+    .header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .header-title { margin: 0; font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
+    .header-sub { margin: 2px 0 0; font-size: 0.76rem; color: var(--muted); }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .btn-icon, .btn-pill, .btn-seg {
+      font: inherit; cursor: pointer; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); transition: all 0.15s ease;
+    }
+    .btn-icon {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 34px; height: 34px; border-radius: 10px;
+    }
+    .btn-icon:hover { background: var(--surface-2); }
+    .btn-link {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); text-decoration: none;
+      font-size: 0.75rem; font-weight: 600; white-space: nowrap;
+    }
+    .btn-link:hover { background: var(--surface-2); }
+
+    .seg { display: none; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    @media (min-width: 640px) { .seg { display: inline-flex; } }
+    .btn-seg { border: none; border-radius: 0; padding: 6px 10px; font-size: 0.75rem; color: var(--muted); }
+    .btn-seg:hover { background: var(--surface-2); color: var(--text); }
+    .btn-seg + .btn-seg { border-left: 1px solid var(--border); }
+
+    .badge-progress {
+      font-size: 0.74rem; font-weight: 600; color: var(--muted);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 10px; white-space: nowrap; font-variant-numeric: tabular-nums;
+    }
+
+    .tabs {
+      display: flex; align-items: center; gap: 8px; overflow-x: auto;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+      scrollbar-width: none; -ms-overflow-style: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      font: inherit; cursor: pointer; flex-shrink: 0;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      transition: all 0.15s ease;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .tab-count { opacity: 0.78; font-variant-numeric: tabular-nums; }
+
+    .search-box {
+      width: 100%; padding: 9px 12px; border-radius: 10px; font: inherit; font-size: 0.85rem;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      outline: none;
+    }
+    .search-box::placeholder { color: var(--placeholder); }
+    .search-box:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18); }
+
+    .mobile-search { display: none; margin-top: 12px; }
+    .mobile-search.open { display: block; }
+    .desktop-search { display: none; }
+
+    .layout { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 16px; align-items: start; }
+    @media (min-width: 768px) {
+      .layout { grid-template-columns: 330px minmax(0, 1fr); gap: 24px; }
+      .mobile-only { display: none !important; }
+      .desktop-search { display: block; }
+    }
+
+    .list-pane { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .reader-pane { min-width: 0; display: none; }
+    .reader-pane.mobile-open { display: block; }
+    .list-pane.mobile-hidden { display: none; }
+    @media (min-width: 768px) {
+      .reader-pane { display: block !important; }
+      .list-pane { display: flex !important; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; padding-right: 2px; }
+    }
+
+    .schedule-banner {
+      display: flex; justify-content: space-between; gap: 8px;
+      padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); font-size: 0.75rem; color: var(--muted);
+    }
+    .schedule-banner strong { color: var(--text); }
+
+    .lesson-card {
+      width: 100%; text-align: left; font: inherit; cursor: pointer;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 13px 14px; box-shadow: var(--shadow); transition: border-color 0.15s ease, transform 0.1s ease;
+      color: var(--text);
+    }
+    .lesson-card:hover { border-color: var(--muted); }
+    .lesson-card.active { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary), var(--shadow); }
+    .card-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.72rem; color: var(--muted); margin-bottom: 5px; }
+    .card-read { color: var(--success); font-weight: 600; }
+    .card-title { font-size: 0.92rem; font-weight: 700; line-height: 1.3; margin: 0; }
+    .card-sub {
+      font-size: 0.78rem; color: var(--muted); margin: 4px 0 0;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    }
+
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 5px; margin-bottom: 12px;
+      font: inherit; font-size: 0.82rem; font-weight: 600; color: var(--primary);
+      background: none; border: none; padding: 4px 0; cursor: pointer;
+    }
+
+    .article {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px 18px; box-shadow: var(--shadow);
+    }
+    @media (min-width: 640px) { .article { padding: 30px 34px; } }
+    .article-head { padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+    .article-meta-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.76rem; color: var(--muted); margin-bottom: 10px; }
+    .track-badge {
+      display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: var(--text);
+      padding: 3px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .article-title { margin: 0; font-size: 1.55rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.2; }
+    @media (min-width: 640px) { .article-title { font-size: 1.9rem; } }
+    .article-sub { margin: 8px 0 0; font-size: 0.96rem; color: var(--muted); line-height: 1.55; }
+    .article-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+
+    .btn-read {
+      font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+      padding: 7px 13px; border-radius: 9px; border: 1px solid var(--primary);
+      background: var(--primary); color: var(--primary-fg); transition: all 0.15s ease;
+    }
+    .btn-read.done { background: var(--surface-2); border-color: var(--success); color: var(--success); }
+
+    .article-body { max-width: 68ch; }
+    .sec { margin-top: 24px; }
+    .sec-head {
+      margin: 0 0 8px; font-size: 0.76rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--muted);
+    }
+    .sec-head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .sec-head-row .sec-head { margin: 0; }
+    .btn-copy {
+      font: inherit; font-size: 0.72rem; font-weight: 600; cursor: pointer;
+      padding: 4px 10px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--muted);
+    }
+    .btn-copy:hover { color: var(--text); }
+
+    .callout {
+      margin-top: 24px; padding: 14px 16px; border-radius: 12px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-left: 3.5px solid var(--accent);
+    }
+    .callout.success { border-left-color: var(--success); }
+    .callout.warning { border-left-color: var(--warning); }
+    .callout .sec-head { color: var(--text); }
+
+    .prose p { margin: 0 0 12px; line-height: 1.7; }
+    .prose p:last-child { margin-bottom: 0; }
+    .prose ul, .prose ol { margin: 0 0 12px; padding-left: 20px; }
+    .prose li { margin-bottom: 6px; line-height: 1.65; }
+    .prose code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.87em; padding: 1px 5px; border-radius: 5px;
+      background: var(--inline-code-bg); color: var(--inline-code-text);
+      border: 1px solid var(--border);
+    }
+
+    pre.code-block {
+      margin: 0; overflow-x: auto; border-radius: 12px; padding: 14px 16px;
+      background: var(--code-bg); color: var(--code-text);
+      border: 1px solid var(--border); font-size: 0.84rem; line-height: 1.6;
+    }
+    pre.code-block code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    .article-foot {
+      margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+      font-size: 0.78rem; color: var(--muted);
+    }
+    .article-foot a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .article-foot a:hover { text-decoration: underline; }
+
+    .empty-state {
+      padding: 28px 18px; text-align: center; border-radius: 12px;
+      border: 1px dashed var(--border); background: var(--surface); color: var(--muted);
+    }
+    .empty-state .emoji { font-size: 1.75rem; margin-bottom: 6px; }
+    .empty-state h3 { margin: 0 0 4px; font-size: 0.95rem; color: var(--text); }
+    .empty-state p { margin: 0; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+
+  <!-- Data store: scheduled runs prepend new lesson objects inside this valid JSON array -->
+  <script id="lessons-data" type="application/json">
+[
+  {
+    "id": "leetcode-day-1",
+    "track": "leetcode",
+    "day": 1,
+    "phase": "Phase 1 · Arrays & Hashing",
+    "date": "2026-12-26",
+    "readTime": "5 min",
+    "level": "Easy",
+    "cost": "",
+    "title": "Two Sum (LC #1)",
+    "subtitle": "Flip the question from searching forward to looking backward in O(1).",
+    "nextUp": "Tomorrow (7:00 PM IST): Day 2 — Frequency Counting & Anagrams",
+    "sections": [
+      {
+        "heading": "The Problem",
+        "type": "markdown",
+        "body": "Given an integer array `nums` and an integer `target`, return the **indices** of the two numbers that add up to `target`.\n\n- Exactly **one valid solution** exists.\n- You **cannot** use the same element twice.\n- **Example:** `nums = [2, 7, 11, 15]`, `target = 9` → `[0, 1]` (since `2 + 7 = 9`)\n- **Constraint:** `2 <= nums.length <= 10⁴`"
+      },
+      {
+        "heading": "Pattern Trigger — The Aha!",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Brute force:** Check every pair `(i, j)` → `O(n²)` (too slow as `n` grows).\n\n**Interview cue:** Whenever a problem asks *find a pair matching a target sum/difference* in an **unsorted** array, reach for a **Hash Map (`Map`)**.\n\nInstead of scanning forward for a partner, ask: *Have I already seen `target - num`?* That turns an `O(n)` scan into an `O(1)` lookup."
+      },
+      {
+        "heading": "Dry-Run Walkthrough",
+        "type": "markdown",
+        "body": "Input: `nums = [2, 7, 11, 15]`, `target = 9`, `seen = {}`\n\n1. `i = 0`, `num = 2` → need `7`. Not in `seen`. Store `seen.set(2, 0)`.\n2. `i = 1`, `num = 7` → need `2`. **Found at index `0`!** Return `[0, 1]`.\n\nOne single pass. Done."
+      },
+      {
+        "heading": "Clean TypeScript Solution",
+        "type": "code",
+        "lang": "ts",
+        "body": "function twoSum(nums: number[], target: number): [number, number] {\n  const seen = new Map<number, number>(); // value -> index\n\n  for (let i = 0; i < nums.length; i++) {\n    const num = nums[i];\n    const complement = target - num;\n\n    if (seen.has(complement)) {\n      return [seen.get(complement)!, i];\n    }\n    seen.set(num, i);\n  }\n\n  throw new Error(\"No valid pair found\");\n}"
+      },
+      {
+        "heading": "Complexity",
+        "type": "markdown",
+        "body": "- **Time:** `O(n)` — single pass with `O(1)` average `Map` lookup and insert.\n- **Space:** `O(n)` — worst case stores `n - 1` entries."
+      },
+      {
+        "heading": "Pitfalls & Edge Cases",
+        "type": "markdown",
+        "body": "- **The falsy-`0` bug:** Never write `if (seen.get(complement))`! If the match sits at index `0`, `0` is falsy and the check fails. Always use `seen.has(complement)` or `!== undefined`.\n- **Insert *after* checking:** Checking before `seen.set(num, i)` prevents reusing the same element twice (e.g. `nums = [3, 2, 4]`, `target = 6` won't wrongly return `[0, 0]`).\n- **Prefer `Map` over `{}`:** Plain objects coerce keys to strings and inherit prototype keys like `toString`. `Map<number, number>` stays type-safe and clean."
+      },
+      {
+        "heading": "5-Min Micro-Practice",
+        "type": "callout",
+        "tone": "success",
+        "body": "**Twist:** What if `nums` is **already sorted** in ascending order and you must use **`O(1)` extra space**?\n\nReply in chat with your approach + complexity, `\"done\"`, `\"hint\"`, or `\"harder\"`."
+      }
+    ]
+  }
+]
+  </script>
+
+  <div class="container">
+    <header class="header">
+      <div style="min-width:0;">
+        <h1 class="header-title">Daily Dev Mastery</h1>
+        <p class="header-sub">5-min lessons · AWS · React + Next.js · Coveo · LeetCode</p>
+      </div>
+      <div class="header-actions">
+        <a class="btn-link" href="https://github.com/shreyam14/dev-mastery-hub#readme" target="_blank" rel="noopener">Progress ↗</a>
+        <button id="toggle-search-btn" type="button" class="btn-icon mobile-only" title="Search lessons" aria-label="Search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
+        <div class="seg">
+          <button id="font-dec" type="button" class="btn-seg" title="Smaller text">A-</button>
+          <button id="font-inc" type="button" class="btn-seg" title="Larger text">A+</button>
+        </div>
+        <button id="theme-toggle" type="button" class="btn-icon" title="Toggle theme" aria-label="Toggle dark/light theme">◐</button>
+        <span id="overall-progress" class="badge-progress">0/1 read</span>
+      </div>
+    </header>
+
+    <nav id="track-tabs" class="tabs" aria-label="Tracks"></nav>
+
+    <div id="mobile-search-wrap" class="mobile-search mobile-only">
+      <input id="search-input-mobile" type="search" class="search-box" placeholder="Search topics, problems, patterns..." />
+    </div>
+
+    <main class="layout">
+      <aside id="list-pane" class="list-pane">
+        <div class="desktop-search">
+          <input id="search-input-desktop" type="search" class="search-box" placeholder="Search topics, problems, patterns..." />
+        </div>
+        <div id="schedule-banner" class="schedule-banner" style="display:none;"></div>
+        <div id="lesson-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </aside>
+
+      <section id="reader-pane" class="reader-pane">
+        <button id="back-to-list" type="button" class="back-btn mobile-only">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+          All lessons
+        </button>
+        <article id="article-card" class="article"></article>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const TRACKS = {
+        all:      { label: "All Tracks",      emoji: "📚", schedule: "4 daily slots (IST)" },
+        aws:      { label: "AWS",             emoji: "☁️", schedule: "Daily · 8:00 AM IST", nextNote: "First run: Sun, Dec 27 at 8:00 AM IST — Global Infrastructure & $0 Safety Net" },
+        react:    { label: "React + Next.js", emoji: "⚛️", schedule: "Daily · 9:00 AM IST", nextNote: "First run: Sun, Dec 27 at 9:00 AM IST — Modern React & TypeScript Foundations" },
+        coveo:    { label: "Coveo",           emoji: "🔎", schedule: "Daily · 1:00 PM IST", nextNote: "First run: Sun, Dec 27 at 1:00 PM IST — Coveo Mental Model & Search API" },
+        leetcode: { label: "LeetCode",        emoji: "🧠", schedule: "Daily · 7:00 PM IST", nextNote: "Next run: Sun, Dec 27 at 7:00 PM IST — Frequency Counting & Anagrams" }
+      };
+
+      const STORAGE_KEY = "dev_mastery_reader_state_v1";
+      let state = { readIds: {}, fontScale: 1, theme: null };
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && typeof saved === "object") {
+          state.readIds = saved.readIds || {};
+          state.fontScale = typeof saved.fontScale === "number" ? saved.fontScale : 1;
+          state.theme = saved.theme || null;
+        }
+      } catch (e) {}
+
+      function applyTheme() {
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const t = state.theme || (prefersDark ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", t);
+        document.getElementById("theme-toggle").textContent = t === "dark" ? "☀" : "☾";
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      let lessons = [];
+      try {
+        lessons = JSON.parse(document.getElementById("lessons-data").textContent || "[]");
+      } catch (e) {
+        lessons = [];
+      }
+
+      let activeTrack = "all";
+      let searchQuery = "";
+      let activeLessonId = lessons.length ? lessons[0].id : null;
+      let mobileViewingArticle = false;
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatInline(text) {
+        let out = escapeHtml(text);
+        out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
+        out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        out = out.replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, "$1<em>$2</em>");
+        return out;
+      }
+
+      function renderMarkdown(md) {
+        const blocks = String(md || "").trim().split(/\n\s*\n/);
+        return blocks.map(block => {
+          const lines = block.split("\n").map(l => l.trimEnd());
+          const allBullets = lines.every(l => /^[-*]\s+/.test(l.trim()));
+          const allOrdered = lines.every(l => /^\d+\.\s+/.test(l.trim()));
+          if (allBullets) {
+            return "<ul>" + lines.map(l => "<li>" + formatInline(l.trim().replace(/^[-*]\s+/, "")) + "</li>").join("") + "</ul>";
+          }
+          if (allOrdered) {
+            return "<ol>" + lines.map(l => "<li>" + formatInline(l.trim().replace(/^\d+\.\s+/, "")) + "</li>").join("") + "</ol>";
+          }
+          return "<p>" + lines.map(l => formatInline(l)).join("<br>") + "</p>";
+        }).join("");
+      }
+
+      function getFiltered() {
+        const q = searchQuery.trim().toLowerCase();
+        return lessons.filter(item => {
+          if (activeTrack !== "all" && item.track !== activeTrack) return false;
+          if (!q) return true;
+          const hay = [item.title, item.subtitle, item.phase, item.level, item.track]
+            .concat((item.sections || []).map(s => (s.heading || "") + " " + (s.body || "")))
+            .join(" ").toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      function renderTabs() {
+        const nav = document.getElementById("track-tabs");
+        nav.innerHTML = Object.keys(TRACKS).map(key => {
+          const t = TRACKS[key];
+          const count = key === "all" ? lessons.length : lessons.filter(l => l.track === key).length;
+          return `<button type="button" data-track="${key}" class="tab ${activeTrack === key ? "active" : ""}">
+            <span>${t.emoji}</span>
+            <span>${t.label}</span>
+            <span class="tab-count">${count}</span>
+          </button>`;
+        }).join("");
+
+        nav.querySelectorAll("button[data-track]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            activeTrack = btn.getAttribute("data-track");
+            const filtered = getFiltered();
+            if (filtered.length && !filtered.some(l => l.id === activeLessonId)) {
+              activeLessonId = filtered[0].id;
+            }
+            mobileViewingArticle = false;
+            renderAll();
+          });
+        });
+      }
+
+      function renderHeaderProgress() {
+        const readCount = lessons.filter(l => state.readIds[l.id]).length;
+        document.getElementById("overall-progress").textContent = `${readCount}/${lessons.length} read`;
+      }
+
+      function renderScheduleBanner() {
+        const el = document.getElementById("schedule-banner");
+        const t = TRACKS[activeTrack];
+        if (activeTrack === "all") {
+          el.style.display = "none";
+          return;
+        }
+        el.style.display = "flex";
+        el.innerHTML = `<strong>${t.emoji} ${t.label}</strong><span>${escapeHtml(t.schedule)}</span>`;
+      }
+
+      function renderList() {
+        const container = document.getElementById("lesson-list");
+        const filtered = getFiltered();
+        if (!filtered.length) {
+          const t = TRACKS[activeTrack] || TRACKS.all;
+          container.innerHTML = `<div class="empty-state">
+            <div class="emoji">${t.emoji}</div>
+            <h3>${searchQuery ? "No matching lessons" : "No lessons delivered yet"}</h3>
+            <p>${searchQuery ? "Try a different keyword or switch tracks." : escapeHtml(t.nextNote || "Check back after the next scheduled run.")}</p>
+          </div>`;
+          return;
+        }
+
+        container.innerHTML = filtered.map(item => {
+          const t = TRACKS[item.track] || TRACKS.all;
+          const isActive = item.id === activeLessonId;
+          const isRead = !!state.readIds[item.id];
+          return `<button type="button" data-lesson-id="${escapeHtml(item.id)}" class="lesson-card ${isActive ? "active" : ""}">
+            <div class="card-meta">
+              <span>${t.emoji} Day ${escapeHtml(item.day)} · ${escapeHtml(item.date)}</span>
+              <span class="${isRead ? "card-read" : ""}">${isRead ? "✓ Read" : escapeHtml(item.readTime || "5 min")}</span>
+            </div>
+            <div class="card-title">${escapeHtml(item.title)}</div>
+            <p class="card-sub">${escapeHtml(item.subtitle || item.phase || "")}</p>
+            <div class="chips">
+              ${item.level ? `<span class="chip">${escapeHtml(item.level)}</span>` : ""}
+              ${item.cost ? `<span class="chip">${escapeHtml(item.cost)}</span>` : ""}
+            </div>
+          </button>`;
+        }).join("");
+
+        container.querySelectorAll("button[data-lesson-id]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            activeLessonId = btn.getAttribute("data-lesson-id");
+            mobileViewingArticle = true;
+            renderAll();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        });
+      }
+
+      function renderArticle() {
+        const card = document.getElementById("article-card");
+        const filtered = getFiltered();
+        const item = filtered.find(l => l.id === activeLessonId) || lessons.find(l => l.id === activeLessonId);
+        if (!item) {
+          const t = TRACKS[activeTrack] || TRACKS.all;
+          card.innerHTML = `<div class="empty-state" style="border:none;">
+            <div class="emoji">${t.emoji}</div>
+            <h3>Waiting for ${escapeHtml(t.label)}</h3>
+            <p>${escapeHtml(t.nextNote || "Your scheduled lessons will appear here automatically.")}</p>
+          </div>`;
+          return;
+        }
+
+        const t = TRACKS[item.track] || TRACKS.all;
+        const isRead = !!state.readIds[item.id];
+        const fontPx = Math.round(15 * state.fontScale);
+
+        const sectionsHtml = (item.sections || []).map((sec, idx) => {
+          if (sec.type === "code") {
+            const codeId = `code-${idx}`;
+            return `<section class="sec">
+              <div class="sec-head-row">
+                <h3 class="sec-head">${escapeHtml(sec.heading)}</h3>
+                <button type="button" class="btn-copy" data-copy-target="${codeId}">Copy</button>
+              </div>
+              <pre class="code-block"><code id="${codeId}">${escapeHtml(sec.body)}</code></pre>
+            </section>`;
+          }
+          if (sec.type === "callout") {
+            const toneCls = sec.tone === "success" ? "success" : sec.tone === "warning" ? "warning" : "";
+            return `<section class="callout ${toneCls}">
+              <h3 class="sec-head">${escapeHtml(sec.heading)}</h3>
+              <div class="prose" style="font-size:${fontPx}px;">${renderMarkdown(sec.body)}</div>
+            </section>`;
+          }
+          return `<section class="sec">
+            <h3 class="sec-head">${escapeHtml(sec.heading)}</h3>
+            <div class="prose" style="font-size:${fontPx}px;">${renderMarkdown(sec.body)}</div>
+          </section>`;
+        }).join("");
+
+        card.innerHTML = `
+          <div class="article-head">
+            <div class="article-meta-row">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+                <span class="track-badge">${t.emoji} ${escapeHtml(t.label)} · Day ${escapeHtml(item.day)}</span>
+                <span>${escapeHtml(item.phase || "")}</span>
+              </div>
+              <span>${escapeHtml(item.date)} · ${escapeHtml(item.readTime || "5 min")} read</span>
+            </div>
+            <h2 class="article-title">${escapeHtml(item.title)}</h2>
+            ${item.subtitle ? `<p class="article-sub">${escapeHtml(item.subtitle)}</p>` : ""}
+            <div class="article-actions">
+              <button id="mark-read-btn" type="button" class="btn-read ${isRead ? "done" : ""}">${isRead ? "✓ Marked as Read" : "Mark as Read"}</button>
+              ${item.level ? `<span class="chip">${escapeHtml(item.level)}</span>` : ""}
+              ${item.cost ? `<span class="chip">${escapeHtml(item.cost)}</span>` : ""}
+            </div>
+          </div>
+
+          <div class="article-body">${sectionsHtml}</div>
+
+          <footer class="article-foot">
+            <span>${item.nextUp ? `<strong>Up next:</strong> ${escapeHtml(item.nextUp)}` : ""}</span>
+            <a href="https://github.com/shreyam14/dev-mastery-hub#readme" target="_blank" rel="noopener">View Progress Tracker →</a>
+          </footer>
+        `;
+
+        const markBtn = document.getElementById("mark-read-btn");
+        if (markBtn) {
+          markBtn.addEventListener("click", () => {
+            if (state.readIds[item.id]) delete state.readIds[item.id];
+            else state.readIds[item.id] = true;
+            saveState();
+            renderAll();
+          });
+        }
+
+        card.querySelectorAll("button[data-copy-target]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const codeEl = document.getElementById(btn.getAttribute("data-copy-target"));
+            if (!codeEl) return;
+            const text = codeEl.textContent || "";
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(() => {
+                btn.textContent = "Copied!";
+                setTimeout(() => { btn.textContent = "Copy"; }, 1400);
+              }).catch(() => {});
+            }
+          });
+        });
+      }
+
+      function syncResponsivePanes() {
+        const listPane = document.getElementById("list-pane");
+        const readerPane = document.getElementById("reader-pane");
+        if (mobileViewingArticle) {
+          listPane.classList.add("mobile-hidden");
+          readerPane.classList.add("mobile-open");
+        } else {
+          listPane.classList.remove("mobile-hidden");
+          readerPane.classList.remove("mobile-open");
+        }
+      }
+
+      function renderAll() {
+        renderTabs();
+        renderHeaderProgress();
+        renderScheduleBanner();
+        renderList();
+        renderArticle();
+        syncResponsivePanes();
+      }
+
+      document.getElementById("theme-toggle").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme") || "light";
+        state.theme = cur === "dark" ? "light" : "dark";
+        saveState();
+        applyTheme();
+      });
+
+      document.getElementById("back-to-list").addEventListener("click", () => {
+        mobileViewingArticle = false;
+        syncResponsivePanes();
+      });
+
+      document.getElementById("toggle-search-btn").addEventListener("click", () => {
+        const wrap = document.getElementById("mobile-search-wrap");
+        wrap.classList.toggle("open");
+        if (wrap.classList.contains("open")) {
+          document.getElementById("search-input-mobile").focus();
+        }
+      });
+
+      ["search-input-desktop", "search-input-mobile"].forEach(id => {
+        document.getElementById(id).addEventListener("input", e => {
+          searchQuery = e.target.value;
+          const other = id === "search-input-desktop" ? "search-input-mobile" : "search-input-desktop";
+          document.getElementById(other).value = searchQuery;
+          renderList();
+        });
+      });
+
+      document.getElementById("font-dec").addEventListener("click", () => {
+        state.fontScale = Math.max(0.85, Math.round((state.fontScale - 0.1) * 100) / 100);
+        saveState();
+        renderArticle();
+      });
+
+      document.getElementById("font-inc").addEventListener("click", () => {
+        state.fontScale = Math.min(1.3, Math.round((state.fontScale + 0.1) * 100) / 100);
+        saveState();
+        renderArticle();
+      });
+
+      applyTheme();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
