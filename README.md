@@ -17,7 +17,7 @@
 | AWS Master Engineer | `☁️ [AWS]` | 8:00 AM daily | Day 1 | Phase 1: Foundations | 0 | 0 | 2026-12-27 | Dec 28, 8:00 AM |
 | React + Next.js | `⚛️ [REACT-NEXT]` | 9:00 AM daily | Day 1 | Phase 1: Modern React & TS | 0 | 0 | 2026-12-27 | Dec 28, 9:00 AM |
 | Coveo | `🔎 [COVEO]` | 1:00 PM daily | Day 1 | Phase 1: Platform Foundations | 0 | 0 | 2026-12-27 | Dec 28, 1:00 PM |
-| LeetCode (TypeScript) | `🧠 [LEETCODE]` | 7:00 PM daily | Day 1 | Phase 1: Arrays & Hashing | 0 | 0 | 2026-12-26 | Dec 27, 7:00 PM |
+| LeetCode (TypeScript) | `🧠 [LEETCODE]` | 7:00 PM daily | Day 2 | Phase 1: Arrays & Hashing | 0 | 0 | 2026-12-27 | Dec 28, 7:00 PM |
 
 ---
 
@@ -83,6 +83,7 @@ flowchart LR
 
 | Date (IST) | Track | Day | Topic / Problem | Status | Micro-Project | Quick Check | Key Takeaway / Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 2026-12-27 | `🧠 [LEETCODE]` | Day 2 | Valid Anagram (LC #242) — Arrays & Hashing (Easy) | 🆕 Delivered | Unicode `Map` early-exit rewrite | Pending | Single `Int32Array(26)` balance counter in O(n)/O(1) |
 | 2026-12-27 | `🔎 [COVEO]` | Day 1 | Why Coveo Exists & Search API Lifecycle | 🆕 Delivered | Typed `buildSearchPayload` TS lab | Pending | `q` vs `aq` vs `cq` + Search Token vs API key |
 | 2026-12-27 | `⚛️ [REACT-NEXT]` | Day 1 | The React Rendering Mental Model (`UI = f(state)`) | 🆕 Delivered | SnapshotCounter batching lab | Pending | Render vs Commit; state snapshots & functional updaters |
 | 2026-12-27 | `☁️ [AWS]` | Day 1 | Global Infrastructure & \$0 Safety Net | 🆕 Delivered | Zero-Spend Budget & 85% alert | Pending | Regions vs AZs vs Edge; Free vs Paid plan guardrails |
@@ -106,7 +107,7 @@ flowchart LR
 
 | Pattern | Easy | Medium | Hard | Confidence (1–5) | Last Problem |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| Arrays & Hashing | 0 | 0 | 0 | — | Two Sum (LC #1) *(pending)* |
+| Arrays & Hashing | 0 | 0 | 0 | — | Valid Anagram (LC #242) *(pending)* |
 | Two Pointers | 0 | 0 | 0 | — | — |
 | Sliding Window | 0 | 0 | 0 | — | — |
 | Stack / Monotonic Stack | 0 | 0 | 0 | — | — |
