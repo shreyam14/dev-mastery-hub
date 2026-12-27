@@ -265,6 +265,65 @@
   <script id="lessons-data" type="application/json">
 [
   {
+    "id": "leetcode-day-2",
+    "track": "leetcode",
+    "day": 2,
+    "phase": "Phase 1 · Arrays & Hashing",
+    "date": "2026-12-27",
+    "readTime": "5 min",
+    "level": "Easy",
+    "cost": "",
+    "title": "Valid Anagram (LC #242)",
+    "subtitle": "Balance a single frequency counter in one pass — no sorting needed.",
+    "nextUp": "Tomorrow (7:00 PM IST): Day 3 — Grouping Anagrams by Signature (Medium)",
+    "sections": [
+      {
+        "heading": "Yesterday's Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Sorted Two Sum (`O(1)` space):** Use **Two Pointers** (`l = 0`, `r = n - 1`). If `sum < target`, move `l++`; if `sum > target`, move `r--`. Runs in `O(n)` time and `O(1)` extra space."
+      },
+      {
+        "heading": "The Problem",
+        "type": "markdown",
+        "body": "Given two strings `s` and `t`, return `true` if `t` is an **anagram** of `s` (same characters with the exact same counts, in any order), and `false` otherwise.\n\n- **Example:** `s = \"anagram\"`, `t = \"nagaram\"` → `true` · `s = \"rat\"`, `t = \"car\"` → `false`\n- **Constraint:** `1 <= s.length, t.length <= 5 * 10⁴` (lowercase English letters `a–z`)."
+      },
+      {
+        "heading": "Pattern Trigger — The Aha!",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Brute force / quick answer:** Sort both strings and compare → `O(n log n)` time.\n\n**Interview cue:** Whenever a problem asks *\"do two strings/arrays contain the same items with the same counts?\"* (order doesn't matter), reach for a **Frequency Counter**.\n\nWith only 26 lowercase letters, a fixed `Int32Array(26)` gives you **`O(n)` time and `O(1)` space** — increment for `s`, decrement for `t`, and verify everything balances to `0`."
+      },
+      {
+        "heading": "Dry-Run Walkthrough",
+        "type": "markdown",
+        "body": "Input: `s = \"aba\"`, `t = \"baa\"`, `counts = [0, 0, ...]`\n\n1. Length check: `3 === 3` (pass).\n2. `i = 0`: `+'a'`, `-'b'` → `{a: 1, b: -1}`.\n3. `i = 1`: `+'b'`, `-'a'` → `{a: 0, b: 0}`.\n4. `i = 2`: `+'a'`, `-'a'` → `{a: 0, b: 0}`.\n5. All buckets are `0` → return `true`!"
+      },
+      {
+        "heading": "Clean TypeScript Solution",
+        "type": "code",
+        "lang": "ts",
+        "body": "function isAnagram(s: string, t: string): boolean {\n  if (s.length !== t.length) return false;\n\n  const counts = new Int32Array(26);\n  const base = \"a\".charCodeAt(0);\n\n  for (let i = 0; i < s.length; i++) {\n    counts[s.charCodeAt(i) - base]++;\n    counts[t.charCodeAt(i) - base]--;\n  }\n\n  return counts.every((n) => n === 0);\n}"
+      },
+      {
+        "heading": "Complexity",
+        "type": "markdown",
+        "body": "- **Time:** `O(n)` — single pass over both strings + constant 26-slot check.\n- **Space:** `O(1)` — fixed 26-integer array regardless of input length."
+      },
+      {
+        "heading": "Pitfalls & Edge Cases",
+        "type": "markdown",
+        "body": "- **Skip the length check:** Always bail early when `s.length !== t.length` — otherwise `charCodeAt(i)` on the shorter string returns `NaN`.\n- **Unicode follow-up trap:** A 26-slot array **only** works for lowercase ASCII `a–z`. If the input includes emojis, accented letters, or mixed scripts, switch to `Map<string, number>` and iterate with `for (const ch of s)` (handles surrogate pairs safely!).\n- **Don't use `Array.sort()` on strings unnecessarily:** `s.split(\"\").sort().join(\"\")` allocates extra arrays and drops you to `O(n log n)`."
+      },
+      {
+        "heading": "5-Min Micro-Practice",
+        "type": "callout",
+        "tone": "success",
+        "body": "**Twist:** Rewrite `isAnagram` using a **`Map<string, number>`** that works for **full Unicode** and returns `false` early the instant a character count in `t` drops below `0`.\n\nReply in chat with your approach + complexity, `\"done\"`, `\"hint\"`, or `\"harder\"`."
+      }
+    ]
+  },
+  {
     "id": "coveo-day-1",
     "track": "coveo",
     "day": 1,
