@@ -265,6 +265,48 @@
   <script id="lessons-data" type="application/json">
 [
   {
+    "id": "react-day-1",
+    "track": "react",
+    "day": 1,
+    "phase": "Phase 1 · Modern React & TS Foundations",
+    "date": "2026-12-27",
+    "readTime": "5 min",
+    "level": "Beginner",
+    "cost": "",
+    "title": "The React Rendering Mental Model",
+    "subtitle": "UI = f(state): what a re-render actually costs and the snapshot trap every dev hits.",
+    "nextUp": "Tomorrow (9:00 AM IST): Day 2 — Component Composition & Typed Props",
+    "sections": [
+      {
+        "heading": "Why This Matters",
+        "type": "markdown",
+        "body": "Most React bugs — stale values, flickering effects, needless `useMemo` calls — come from treating React like jQuery instead of a **pure function of state**.\n\nThink of an architect drawing blueprints (**Render**) vs. a crew renovating the house (**Commit**). React re-running your component function only redraws the *blueprint* in memory; it then diffs against the previous blueprint and touches the real DOM **only where something actually changed**."
+      },
+      {
+        "heading": "Core Concepts",
+        "type": "markdown",
+        "body": "- **3-Step Lifecycle — Trigger → Render → Commit:** State change or parent render *triggers* a pass, React calls your component (*render*), then updates only changed DOM nodes (*commit*).\n- **State is a snapshot per render:** Inside any single render, `count` is a fixed constant. Calling `setCount(...)` schedules the *next* render — it never mutates `count` in the current function call.\n- **Automatic batching:** Multiple `setState` calls inside an event handler, timeout, or `await` are batched into **one** re-render.\n- **Renders must be pure:** Never mutate props/objects or trigger network requests directly in the component body. Given the same props + state, return the same JSX.\n- **Classic gotcha:** Calling `setCount(count + 1)` three times in one click handler sets `count` to `0 + 1` three times — the result is **`1`**, not **`3`**. Use the functional updater `setCount(prev => prev + 1)` whenever the next value depends on the previous one."
+      },
+      {
+        "heading": "Mini Code Snippet",
+        "type": "code",
+        "lang": "tsx",
+        "body": "import { useState } from \"react\";\n\nexport function SnapshotCounter() {\n  const [count, setCount] = useState<number>(0);\n\n  function handleBrokenTriple() {\n    setCount(count + 1); // 0 + 1 = 1\n    setCount(count + 1); // 0 + 1 = 1\n    setCount(count + 1); // 0 + 1 = 1\n  }\n\n  function handleSafeTriple() {\n    setCount((prev) => prev + 1); // 0 -> 1\n    setCount((prev) => prev + 1); // 1 -> 2\n    setCount((prev) => prev + 1); // 2 -> 3\n  }\n\n  return (\n    <div className=\"flex gap-2 items-center\">\n      <span>Count: {count}</span>\n      <button onClick={handleBrokenTriple}>Broken +3</button>\n      <button onClick={handleSafeTriple}>Safe +3</button>\n    </div>\n  );\n}"
+      },
+      {
+        "heading": "Micro-Project — Watch Batching Live (5 Min)",
+        "type": "markdown",
+        "body": "Open any React/Next.js sandbox (or local Vite/Next app):\n\n1. Paste `SnapshotCounter` above and add `console.log(\"render\", count)` as the first line inside the component.\n2. Click **Broken +3** once and check the console + UI.\n3. Click **Safe +3** once and check the console + UI.\n4. Add `console.log(\"after setter:\", count)` right after the last `setCount` inside `handleSafeTriple` and notice it still prints the **old** snapshot!\n\n**Verification:** **Broken +3** moves `0 → 1` with **1** new render log; **Safe +3** moves `1 → 4` with **1** new render log (not 3!). *(Note: React `<StrictMode>` logs twice in dev to catch impure renders — that's expected.)*"
+      },
+      {
+        "heading": "Quick Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Bug Hunt:** Starting from `count = 0`, one click runs:\n\n1. `setCount(count + 1)`\n2. `setCount((prev) => prev + 10)`\n3. `setCount(count + 5)`\n\nWhat value renders on screen, and how many commits happen?\n\nReply in chat with your answer, `\"done\"`, or `\"stuck\"`."
+      }
+    ]
+  },
+  {
     "id": "aws-day-1",
     "track": "aws",
     "day": 1,
