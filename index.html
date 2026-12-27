@@ -22,6 +22,7 @@
       --accent: #6366f1;
       --success: #059669;
       --warning: #d97706;
+      --danger: #dc2626;
       --code-bg: #0f172a;
       --code-text: #e2e8f0;
       --inline-code-bg: #eef2f7;
@@ -42,6 +43,7 @@
       --accent: #818cf8;
       --success: #10b981;
       --warning: #f59e0b;
+      --danger: #f87171;
       --code-bg: #020617;
       --code-text: #e2e8f0;
       --inline-code-bg: #1e293b;
@@ -62,27 +64,28 @@
     @media (min-width: 640px) { .container { padding: 22px 24px 48px; } }
 
     .header {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding-bottom: 14px; border-bottom: 1px solid var(--border);
     }
-    .header-title { margin: 0; font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
-    .header-sub { margin: 2px 0 0; font-size: 0.76rem; color: var(--muted); }
+    .header-title { margin: 0; font-size: 1.12rem; font-weight: 700; letter-spacing: -0.02em; }
+    .header-sub { margin: 2px 0 0; font-size: 0.75rem; color: var(--muted); }
     .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
-    .btn-icon, .btn-pill, .btn-seg {
+    .btn-icon, .btn-seg {
       font: inherit; cursor: pointer; border: 1px solid var(--border);
       background: var(--surface); color: var(--text); transition: all 0.15s ease;
     }
     .btn-icon {
       display: inline-flex; align-items: center; justify-content: center;
-      width: 34px; height: 34px; border-radius: 10px;
+      width: 34px; height: 34px; border-radius: 10px; font-size: 0.85rem;
     }
     .btn-icon:hover { background: var(--surface-2); }
+    .btn-icon.has-key { border-color: var(--success); color: var(--success); }
     .btn-link {
       display: inline-flex; align-items: center; gap: 5px;
       padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--surface); color: var(--text); text-decoration: none;
-      font-size: 0.75rem; font-weight: 600; white-space: nowrap;
+      font-size: 0.74rem; font-weight: 600; white-space: nowrap;
     }
     .btn-link:hover { background: var(--surface-2); }
 
@@ -93,10 +96,11 @@
     .btn-seg + .btn-seg { border-left: 1px solid var(--border); }
 
     .badge-progress {
-      font-size: 0.74rem; font-weight: 600; color: var(--muted);
+      font-size: 0.72rem; font-weight: 600; color: var(--muted);
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 999px; padding: 5px 10px; white-space: nowrap; font-variant-numeric: tabular-nums;
     }
+    @media (max-width: 420px) { .hide-xs { display: none; } }
 
     .tabs {
       display: flex; align-items: center; gap: 8px; overflow-x: auto;
@@ -115,13 +119,16 @@
     .tab.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
     .tab-count { opacity: 0.78; font-variant-numeric: tabular-nums; }
 
-    .search-box {
-      width: 100%; padding: 9px 12px; border-radius: 10px; font: inherit; font-size: 0.85rem;
+    .search-box, .doubt-textarea, .settings-input {
+      width: 100%; padding: 9px 12px; border-radius: 10px; font: inherit; font-size: 0.86rem;
       border: 1px solid var(--border); background: var(--surface); color: var(--text);
       outline: none;
     }
-    .search-box::placeholder { color: var(--placeholder); }
-    .search-box:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18); }
+    .doubt-textarea { resize: vertical; min-height: 78px; line-height: 1.5; }
+    .search-box::placeholder, .doubt-textarea::placeholder, .settings-input::placeholder { color: var(--placeholder); }
+    .search-box:focus, .doubt-textarea:focus, .settings-input:focus {
+      border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+    }
 
     .mobile-search { display: none; margin-top: 12px; }
     .mobile-search.open { display: block; }
@@ -153,7 +160,7 @@
     .lesson-card {
       width: 100%; text-align: left; font: inherit; cursor: pointer;
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 13px 14px; box-shadow: var(--shadow); transition: border-color 0.15s ease, transform 0.1s ease;
+      padding: 13px 14px; box-shadow: var(--shadow); transition: border-color 0.15s ease;
       color: var(--text);
     }
     .lesson-card:hover { border-color: var(--muted); }
@@ -188,17 +195,28 @@
       display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: var(--text);
       padding: 3px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border);
     }
-    .article-title { margin: 0; font-size: 1.55rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.2; }
-    @media (min-width: 640px) { .article-title { font-size: 1.9rem; } }
+    .article-title { margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.2; }
+    @media (min-width: 640px) { .article-title { font-size: 1.85rem; } }
     .article-sub { margin: 8px 0 0; font-size: 0.96rem; color: var(--muted); line-height: 1.55; }
     .article-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
 
-    .btn-read {
+    .btn-read, .btn-doubt-jump, .btn-primary, .btn-secondary, .btn-ghost-danger {
       font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer;
-      padding: 7px 13px; border-radius: 9px; border: 1px solid var(--primary);
-      background: var(--primary); color: var(--primary-fg); transition: all 0.15s ease;
+      padding: 7px 13px; border-radius: 9px; border: 1px solid var(--border);
+      transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 5px;
     }
+    .btn-read, .btn-primary {
+      border-color: var(--primary); background: var(--primary); color: var(--primary-fg);
+    }
+    .btn-read:hover, .btn-primary:hover { filter: brightness(1.06); }
     .btn-read.done { background: var(--surface-2); border-color: var(--success); color: var(--success); }
+    .btn-doubt-jump, .btn-secondary {
+      background: var(--surface-2); color: var(--text); border-color: var(--border);
+    }
+    .btn-doubt-jump:hover, .btn-secondary:hover { border-color: var(--muted); }
+    .btn-ghost-danger { background: transparent; color: var(--danger); border-color: transparent; padding: 4px 8px; font-size: 0.72rem; }
+    .btn-ghost-danger:hover { background: var(--surface-2); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .article-body { max-width: 68ch; }
     .sec { margin-top: 24px; }
@@ -224,23 +242,90 @@
     .callout.warning { border-left-color: var(--warning); }
     .callout .sec-head { color: var(--text); }
 
-    .prose p { margin: 0 0 12px; line-height: 1.7; }
+    .prose p { margin: 0 0 11px; line-height: 1.68; }
     .prose p:last-child { margin-bottom: 0; }
-    .prose ul, .prose ol { margin: 0 0 12px; padding-left: 20px; }
-    .prose li { margin-bottom: 6px; line-height: 1.65; }
+    .prose ul, .prose ol { margin: 0 0 11px; padding-left: 20px; }
+    .prose li { margin-bottom: 5px; line-height: 1.62; }
+    .prose h4 { margin: 14px 0 6px; font-size: 0.88rem; font-weight: 700; color: var(--text); }
     .prose code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.87em; padding: 1px 5px; border-radius: 5px;
+      font-size: 0.86em; padding: 1px 5px; border-radius: 5px;
       background: var(--inline-code-bg); color: var(--inline-code-text);
       border: 1px solid var(--border);
     }
+    .code-wrap { margin: 10px 0 12px; }
 
     pre.code-block {
       margin: 0; overflow-x: auto; border-radius: 12px; padding: 14px 16px;
       background: var(--code-bg); color: var(--code-text);
-      border: 1px solid var(--border); font-size: 0.84rem; line-height: 1.6;
+      border: 1px solid var(--border); font-size: 0.82rem; line-height: 1.58;
     }
     pre.code-block code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    /* Q&A and Ask Doubts */
+    .qa-section { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--border); max-width: 72ch; }
+    .qa-title { margin: 0 0 4px; font-size: 1.02rem; font-weight: 700; }
+    .qa-sub { margin: 0 0 14px; font-size: 0.8rem; color: var(--muted); }
+    .qa-item {
+      border: 1px solid var(--border); border-radius: 12px; background: var(--bg);
+      margin-bottom: 10px; overflow: hidden;
+    }
+    .qa-item summary {
+      cursor: pointer; list-style: none; padding: 12px 14px;
+      font-size: 0.88rem; font-weight: 600; color: var(--text);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .qa-item summary::-webkit-details-marker { display: none; }
+    .qa-item summary::after { content: "+"; font-size: 1.1rem; color: var(--muted); font-weight: 500; flex-shrink: 0; }
+    .qa-item[open] summary::after { content: "−"; }
+    .qa-item[open] summary { border-bottom: 1px solid var(--border); background: var(--surface-2); }
+    .qa-body { padding: 14px; background: var(--surface); display: flex; flex-direction: column; gap: 12px; }
+    .qa-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 4px; }
+    .qa-example { padding: 10px 12px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--border); font-size: 0.86rem; }
+    .qa-steps { margin: 0; padding-left: 19px; font-size: 0.87rem; }
+    .qa-steps li { margin-bottom: 6px; line-height: 1.55; }
+
+    .doubt-panel {
+      margin-top: 22px; padding: 16px; border-radius: 14px;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .starter-chip {
+      font: inherit; font-size: 0.73rem; font-weight: 500; cursor: pointer;
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); transition: all 0.12s ease;
+    }
+    .starter-chip:hover { border-color: var(--primary); color: var(--primary); }
+    .fmt-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0 12px; font-size: 0.76rem; color: var(--muted); }
+    .fmt-row label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; user-select: none; }
+    .fmt-row input { accent-color: var(--primary); }
+    .doubt-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .status-note { margin-top: 9px; font-size: 0.76rem; color: var(--muted); min-height: 1em; }
+    .status-note.err { color: var(--danger); }
+    .status-note.ok { color: var(--success); }
+
+    .saved-doubts { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .saved-card {
+      border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 13px 14px;
+    }
+    .saved-q { font-size: 0.87rem; font-weight: 700; margin: 0 0 6px; display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .saved-meta { font-size: 0.71rem; color: var(--muted); margin-bottom: 8px; }
+    .saved-answer { padding-top: 8px; border-top: 1px solid var(--border); font-size: 0.87rem; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.58);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 460px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+    .modal h3 { margin: 0 0 6px; font-size: 1rem; }
+    .modal p { margin: 0 0 12px; font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+    .field-label { display: block; font-size: 0.74rem; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+    .modal-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 16px; }
 
     .article-foot {
       margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--border);
@@ -321,6 +406,28 @@
         "tone": "success",
         "body": "**Twist:** Rewrite `isAnagram` using a **`Map<string, number>`** that works for **full Unicode** and returns `false` early the instant a character count in `t` drops below `0`.\n\nReply in chat with your approach + complexity, `\"done\"`, `\"hint\"`, or `\"harder\"`."
       }
+    ],
+    "qa": [
+      {
+        "question": "Show the full Unicode `Map<string, number>` solution with early exit and an emoji example.",
+        "answer": "If an interviewer asks *\"What if the strings contain Unicode characters or emojis?\"*, replace `Int32Array(26)` with `Map<string, number>` and iterate with `for (const ch of s)` so surrogate pairs like `🚀` stay intact as one character.",
+        "example": "`s = \"café🚀\"`, `t = \"🚀éfac\"` → `true`. Early exit triggers the moment any char count in `t` is missing or hits `0` before decrementing.",
+        "lang": "ts",
+        "code": "function isAnagramUnicode(s: string, t: string): boolean {\n  const charsS = Array.from(s);\n  const charsT = Array.from(t);\n  if (charsS.length !== charsT.length) return false;\n\n  const freq = new Map<string, number>();\n  for (const ch of charsS) {\n    freq.set(ch, (freq.get(ch) ?? 0) + 1);\n  }\n\n  for (const ch of charsT) {\n    const count = freq.get(ch);\n    if (!count) return false; // missing OR already used up\n    freq.set(ch, count - 1);\n  }\n\n  return true;\n}",
+        "steps": [
+          "Use `Array.from(s)` instead of `s.length` so multi-byte emoji counts match accurately.",
+          "Build frequency map from `s`, then decrement on `t` — returning `false` immediately on missing/zero counts.",
+          "Time: `O(n)` · Space: `O(k)` where `k` is unique Unicode code points."
+        ]
+      },
+      {
+        "question": "Why does `for (const ch of s)` matter instead of `s[i]`?",
+        "answer": "JavaScript strings are UTF-16 encoded. An emoji like `🚀` has `.length === 2` (two code units), so `s[i]` splits it in half into broken surrogates, whereas `for..of` iterates whole Unicode code points.",
+        "example": "`\"🚀\".length` is `2` and `\"🚀\"[0]` is a lone broken surrogate, while `Array.from(\"🚀\")` gives `[\"🚀\"]` with length `1`.",
+        "lang": "ts",
+        "code": "console.log(\"🚀\".length);          // 2 (UTF-16 code units)\nconsole.log(Array.from(\"🚀\"));     // [\"🚀\"] (1 code point)",
+        "steps": []
+      }
     ]
   },
   {
@@ -363,6 +470,35 @@
         "tone": "accent",
         "body": "**Scenario:** A teammate builds a **Support Cases** tab by silently appending `@objecttype==Case` directly onto the user's `q` string. Give **2 reasons** why moving it to `cq` is better (hint: caching + analytics/ML).\n\nReply in chat with your answer, `\"done\"`, or `\"stuck\"`."
       }
+    ],
+    "qa": [
+      {
+        "question": "Walk me through a step-by-step build connecting Next.js to Coveo Search API safely (without leaking API keys).",
+        "answer": "Never call Coveo directly from React with an **API Key**. Your Next.js **Route Handler** runs on the server, holds the API key in `process.env`, and returns a short-lived **Search Token** scoped to the user and `searchHub`. The browser only ever sees the Search Token.",
+        "example": "A Help Center user visits `/search`. The client calls `GET /api/coveo/token`, gets `{ token, organizationId }`, and sends queries directly to `https://<ORG_ID>.org.coveo.com/rest/search/v2` with `Authorization: Bearer <token>`.",
+        "lang": "ts",
+        "code": "// app/api/coveo/token/route.ts (Next.js App Router — server only)\nimport { NextResponse } from \"next/server\";\n\nexport async function GET() {\n  const orgId = process.env.COVEO_ORG_ID!;\n  const apiKey = process.env.COVEO_API_KEY!; // privilege: Execute queries / Impersonate\n\n  const res = await fetch(\n    `https://${orgId}.org.coveo.com/rest/search/v2/token`,\n    {\n      method: \"POST\",\n      headers: {\n        \"Content-Type\": \"application/json\",\n        Authorization: `Bearer ${apiKey}`,\n      },\n      body: JSON.stringify({\n        userIds: [{ name: \"anonymous@example.com\", provider: \"Email Security Provider\" }],\n        searchHub: \"HelpCenter\",\n        validFor: 3600000, // 1 hour\n      }),\n      cache: \"no-store\",\n    }\n  );\n\n  if (!res.ok) return NextResponse.json({ error: \"Token failed\" }, { status: 502 });\n  const { token } = await res.json();\n  return NextResponse.json({ token, orgId });\n}",
+        "steps": [
+          "Create a Coveo API key in Admin Console → Organization → API Keys with **Search → Impersonate** privilege only (never full admin).",
+          "Save `COVEO_ORG_ID` and `COVEO_API_KEY` inside `.env.local` (never prefix the API key with `NEXT_PUBLIC_`).",
+          "Create `app/api/coveo/token/route.ts` using the snippet above to mint a short-lived Search Token scoped to `searchHub: \"HelpCenter\"`.",
+          "In your Client Component, fetch `/api/coveo/token` once on mount (and renew before expiry).",
+          "POST user queries to `https://${orgId}.org.coveo.com/rest/search/v2` passing `q`, `cq` (tab/source), `aq` (facets), and `searchHub`.",
+          "Verify in DevTools → **Network**: `/api/coveo/token` returns `{ token, orgId }` — search your bundle for `COVEO_API_KEY` to confirm it never leaked."
+        ]
+      },
+      {
+        "question": "What does a real Coveo Search API request and response JSON look like side by side?",
+        "answer": "Every `POST /rest/search/v2` returns security-trimmed results (`totalCount`), query timing (`duration` in ms), ranked `results[]`, and optional `facets[]`. Notice `raw` holds your custom indexed fields.",
+        "example": "Querying `\"reset password\"` on the `Docs` tab with a `Billing` product facet selected:",
+        "lang": "json",
+        "code": "// Response excerpt from POST /rest/search/v2\n{\n  \"totalCount\": 14,\n  \"duration\": 38,\n  \"pipeline\": \"HelpCenterPipeline\",\n  \"results\": [\n    {\n      \"title\": \"Reset your account password\",\n      \"uri\": \"https://docs.example.com/auth/reset-password\",\n      \"clickUri\": \"https://docs.example.com/auth/reset-password\",\n      \"excerpt\": \"Open Settings -> Security -> Reset Password...\",\n      \"percentScore\": 94.2,\n      \"raw\": {\n        \"source\": \"Docs\",\n        \"product\": \"Billing\",\n        \"objecttype\": \"Article\"\n      }\n    }\n  ]\n}",
+        "steps": [
+          "Inspect `pipeline` first when debugging relevance — it confirms your `searchHub` routed to the right Query Pipeline.",
+          "Check `totalCount` after changing permissions: it is always **security-trimmed** for the token's `userIds`.",
+          "Read `raw.<field>` for custom metadata (make sure the field is mapped and marked *displayable* in Coveo Fields)."
+        ]
+      }
     ]
   },
   {
@@ -404,6 +540,27 @@
         "type": "callout",
         "tone": "accent",
         "body": "**Bug Hunt:** Starting from `count = 0`, one click runs:\n\n1. `setCount(count + 1)`\n2. `setCount((prev) => prev + 10)`\n3. `setCount(count + 5)`\n\nWhat value renders on screen, and how many commits happen?\n\nReply in chat with your answer, `\"done\"`, or `\"stuck\"`."
+      }
+    ],
+    "qa": [
+      {
+        "question": "Show a real production bug caused by React state snapshots (async or double-click) and the exact fix.",
+        "answer": "Inside an async callback (`setTimeout` or `await fetch(...)`), state variables remain frozen to the value they had when the render *started*. Writing `setItems([...items, newItem])` silently overwrites updates made while the request was in flight.",
+        "example": "User clicks **Add** on Item A (slow API), then quickly clicks **Add** on Item B (fast API). Both handlers captured `items = []`. Using `items` directly drops Item B when Item A resolves!",
+        "lang": "tsx",
+        "code": "// ❌ Stale snapshot bug when two async saves overlap\nasync function addItemBroken(title: string) {\n  const saved = await api.createItem(title);\n  setItems([...items, saved]); // captured old `items`!\n}\n\n// ✅ Safe functional updater always reads the latest queued state\nasync function addItemSafe(title: string) {\n  const saved = await api.createItem(title);\n  setItems((prev) => [...prev, saved]);\n}",
+        "steps": [
+          "Whenever a `setState` call depends on the previous state value (counters, arrays, toggles), prefer the functional updater `prev => ...`.",
+          "Test overlapping async calls with different timeouts to prove no items get dropped."
+        ]
+      },
+      {
+        "question": "If a parent re-renders, does React really rewrite the whole real DOM?",
+        "answer": "No! Calling a component function only builds a lightweight JavaScript object tree (Virtual DOM blueprint). React compares it with the previous blueprint and only commits **actual DOM diffs** — text or attributes that truly changed.",
+        "example": "Updating a badge count inside `<Header>` might re-run `<NavLinks>` JS function, taking ~0.05ms, while touching **zero** real `<a>` DOM nodes because their props/text didn't change.",
+        "lang": "tsx",
+        "code": "function App() {\n  const [count, setCount] = useState(0);\n  return (\n    <>\n      {/* Real DOM updates only this text node: */}\n      <span>{count}</span>\n      {/* Re-renders function, but 0 real DOM mutations: */}\n      <StaticFooter />\n      <button onClick={() => setCount((c) => c + 1)}>+</button>\n    </>\n  );\n}",
+        "steps": []
       }
     ]
   },
@@ -452,6 +609,35 @@
         "type": "callout",
         "tone": "accent",
         "body": "**Scenario:** You deploy two web servers in Mumbai — **both** inside `ap-south-1a` — behind a load balancer. A power event takes down `ap-south-1a`. Does your app stay up? What single architecture change fixes it?\n\nReply in chat with your answer, `\"done\"`, or `\"stuck\"`."
+      }
+    ],
+    "qa": [
+      {
+        "question": "Walk me through verifying Regions, AZs, and creating a $0 budget alert step-by-step (Console & CLI).",
+        "answer": "Using **AWS CLI** alongside the Console builds real production muscle immediately. You can inspect Regions/AZs for **$0** (read-only API calls) and verify your `zero-spend-guard` budget in seconds.",
+        "example": "Checking Mumbai (`ap-south-1`) Availability Zones and confirming your active budget from a terminal:",
+        "lang": "bash",
+        "code": "# 1. Verify which identity & account you are calling (read-only, $0)\naws sts get-caller-identity\n\n# 2. List Availability Zones in Mumbai (ap-south-1)\naws ec2 describe-availability-zones \\\n  --region ap-south-1 \\\n  --query \"AvailabilityZones[].{Zone:ZoneName,State:State}\" \\\n  --output table\n\n# 3. Verify your active AWS Budgets (2 free active budgets/month)\naws budgets describe-budgets \\\n  --account-id $(aws sts get-caller-identity --query Account --output text) \\\n  --query \"Budgets[].{Name:BudgetName,Limit:BudgetLimit.Amount,Type:BudgetType}\" \\\n  --output table",
+        "steps": [
+          "Confirm your AWS account plan in **Billing and Cost Management → Home** (Free plan vs Paid plan credit balance).",
+          "Open **Billing preferences** → enable **Receive Free Tier Usage Alerts** (85% threshold emails).",
+          "Open **Budgets → Create budget → Use a template (simplified) → Zero spend budget**, name it `zero-spend-guard`, and save.",
+          "Configure AWS CLI locally once you create an IAM user (covered in Phase 1 IAM — avoid root access keys!).",
+          "Run the 3 read-only commands above to verify your Region's AZs (`ap-south-1a`, `1b`, `1c`) and confirm `zero-spend-guard` appears.",
+          "Cleanup check: All 3 CLI calls are read-only and the budget is within the 2 free active budgets/month → **$0 cost**."
+        ]
+      },
+      {
+        "question": "Show a real example of Single-AZ vs Multi-AZ outage behavior (and hidden cost traps).",
+        "answer": "A single-AZ app fails completely if power or cooling drops in that zone, even with 2 servers! Spreading those exact same 2 servers across `ap-south-1a` and `ap-south-1b` keeps **50%+ capacity live** while AWS routes traffic around the failed zone.",
+        "example": "Single-AZ (`2 × t3.micro` both in `1a`) → **100% downtime** during a `1a` outage. Multi-AZ (`1 × t3.micro` in `1a` + `1 × t3.micro` in `1b` behind an ALB) → **0% total downtime** (auto-unhealthy health check drops `1a` in seconds).",
+        "lang": "bash",
+        "code": "# Quick mental cost-trap audit before closing your laptop each day:\n# 1. Public IPv4 addresses: ~$3.65/month EACH (even on stopped EC2!)\n# 2. NAT Gateways:         ~$32.85/month EACH + data processing\n# 3. Forgotten Regions:    Always check us-east-1 AND ap-south-1\n# 4. RDS stopped instances: Auto-restart after 7 consecutive days!",
+        "steps": [
+          "Pick ONE home Region (e.g., `ap-south-1`) for all learning labs.",
+          "Always check the top-right **Region selector** before creating any resource.",
+          "Never leave a NAT Gateway or idle Public IPv4 running overnight — delete at the end of every lab."
+        ]
       }
     ]
   },
@@ -506,6 +692,19 @@
         "tone": "success",
         "body": "**Twist:** What if `nums` is **already sorted** in ascending order and you must use **`O(1)` extra space**?\n\nReply in chat with your approach + complexity, `\"done\"`, `\"hint\"`, or `\"harder\"`."
       }
+    ],
+    "qa": [
+      {
+        "question": "Show the O(1)-space sorted Two Sum solution in TypeScript with a dry run.",
+        "answer": "When `nums` is **already sorted ascending**, you don't need a `Map`! Start two pointers at both ends (`left = 0`, `right = n - 1`). Too small → move `left++`; too big → move `right--`.",
+        "example": "`nums = [1, 3, 4, 6, 8, 11]`, `target = 10` → `(1+11=12 > 10, right--)` → `(1+8=9 < 10, left++)` → `(3+8=11 > 10, right--)` → `(3+6=9 < 10, left++)` → **`(4+6=10)` return `[2, 3]`!**",
+        "lang": "ts",
+        "code": "function twoSumSorted(nums: number[], target: number): [number, number] {\n  let left = 0;\n  let right = nums.length - 1;\n\n  while (left < right) {\n    const sum = nums[left] + nums[right];\n    if (sum === target) return [left, right];\n    if (sum < target) left++;\n    else right--;\n  }\n\n  throw new Error(\"No valid pair found\");\n}",
+        "steps": [
+          "Note: Never sort an *unsorted* array if the problem asks for **original indices** — sorting scrambles indices unless you track `[val, idx]` pairs (`O(n)` space).",
+          "Time: `O(n)` · Space: `O(1)`."
+        ]
+      }
     ]
   }
 ]
@@ -515,10 +714,10 @@
     <header class="header">
       <div style="min-width:0;">
         <h1 class="header-title">Daily Dev Mastery</h1>
-        <p class="header-sub">5-min lessons · AWS · React + Next.js · Coveo · LeetCode</p>
+        <p class="header-sub">5-min lessons · Ask doubts · Step-by-step builds</p>
       </div>
       <div class="header-actions">
-        <a class="btn-link" href="https://github.com/shreyam14/dev-mastery-hub#readme" target="_blank" rel="noopener">Progress ↗</a>
+        <a class="btn-link hide-xs" href="https://github.com/shreyam14/dev-mastery-hub#readme" target="_blank" rel="noopener">Progress ↗</a>
         <button id="toggle-search-btn" type="button" class="btn-icon mobile-only" title="Search lessons" aria-label="Search">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         </button>
@@ -526,21 +725,22 @@
           <button id="font-dec" type="button" class="btn-seg" title="Smaller text">A-</button>
           <button id="font-inc" type="button" class="btn-seg" title="Larger text">A+</button>
         </div>
+        <button id="ai-settings-btn" type="button" class="btn-icon" title="AI Doubt Settings (optional API key)" aria-label="AI Settings">✦</button>
         <button id="theme-toggle" type="button" class="btn-icon" title="Toggle theme" aria-label="Toggle dark/light theme">◐</button>
-        <span id="overall-progress" class="badge-progress">0/1 read</span>
+        <span id="overall-progress" class="badge-progress">0/0 read</span>
       </div>
     </header>
 
     <nav id="track-tabs" class="tabs" aria-label="Tracks"></nav>
 
     <div id="mobile-search-wrap" class="mobile-search mobile-only">
-      <input id="search-input-mobile" type="search" class="search-box" placeholder="Search topics, problems, patterns..." />
+      <input id="search-input-mobile" type="search" class="search-box" placeholder="Search topics, problems, Q&A..." />
     </div>
 
     <main class="layout">
       <aside id="list-pane" class="list-pane">
         <div class="desktop-search">
-          <input id="search-input-desktop" type="search" class="search-box" placeholder="Search topics, problems, patterns..." />
+          <input id="search-input-desktop" type="search" class="search-box" placeholder="Search topics, problems, Q&A..." />
         </div>
         <div id="schedule-banner" class="schedule-banner" style="display:none;"></div>
         <div id="lesson-list" style="display:flex;flex-direction:column;gap:10px;"></div>
@@ -556,36 +756,96 @@
     </main>
   </div>
 
+  <!-- Optional Live AI Settings Modal -->
+  <div id="ai-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
+    <div class="modal">
+      <h3 id="ai-modal-title">✦ Live AI Doubt Settings (Optional)</h3>
+      <p>GitHub Pages is static, so no API key is ever stored in the repo. Paste your own free <strong>Google AI Studio (Gemini)</strong> key below to get instant in-page answers with examples, code snippets, and step-by-step builds. It stays <strong>only inside this browser's localStorage</strong>.</p>
+      <label class="field-label" for="gemini-key-input">Gemini API Key</label>
+      <input id="gemini-key-input" type="password" class="settings-input" placeholder="AIza..." autocomplete="off" />
+      <label class="field-label" for="gemini-model-input">Model ID</label>
+      <input id="gemini-model-input" type="text" class="settings-input" placeholder="gemini-3.8-flash" />
+      <p style="margin-top:8px;font-size:0.74rem;">Don't want a key? Just use <strong>Copy Prompt</strong> on any article and paste it straight into Antigravity chat.</p>
+      <div class="modal-foot">
+        <button id="clear-ai-key" type="button" class="btn-ghost-danger">Clear saved key</button>
+        <div style="display:flex;gap:8px;">
+          <button id="close-ai-modal" type="button" class="btn-secondary">Cancel</button>
+          <button id="save-ai-key" type="button" class="btn-primary">Save locally</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const TRACKS = {
         all:      { label: "All Tracks",      emoji: "📚", schedule: "4 daily slots (IST)" },
-        aws:      { label: "AWS",             emoji: "☁️", schedule: "Daily · 8:00 AM IST", nextNote: "First run: Sun, Dec 27 at 8:00 AM IST — Global Infrastructure & $0 Safety Net" },
-        react:    { label: "React + Next.js", emoji: "⚛️", schedule: "Daily · 9:00 AM IST", nextNote: "First run: Sun, Dec 27 at 9:00 AM IST — Modern React & TypeScript Foundations" },
-        coveo:    { label: "Coveo",           emoji: "🔎", schedule: "Daily · 1:00 PM IST", nextNote: "First run: Sun, Dec 27 at 1:00 PM IST — Coveo Mental Model & Search API" },
-        leetcode: { label: "LeetCode",        emoji: "🧠", schedule: "Daily · 7:00 PM IST", nextNote: "Next run: Sun, Dec 27 at 7:00 PM IST — Frequency Counting & Anagrams" }
+        aws:      { label: "AWS",             emoji: "☁️", schedule: "Daily · 8:00 AM IST", nextNote: "Next run: Daily at 8:00 AM IST" },
+        react:    { label: "React + Next.js", emoji: "⚛️", schedule: "Daily · 9:00 AM IST", nextNote: "Next run: Daily at 9:00 AM IST" },
+        coveo:    { label: "Coveo",           emoji: "🔎", schedule: "Daily · 1:00 PM IST", nextNote: "Next run: Daily at 1:00 PM IST" },
+        leetcode: { label: "LeetCode",        emoji: "🧠", schedule: "Daily · 7:00 PM IST", nextNote: "Next run: Daily at 7:00 PM IST" }
       };
 
-      const STORAGE_KEY = "dev_mastery_reader_state_v1";
-      let state = { readIds: {}, fontScale: 1, theme: null };
+      const STARTER_DOUBTS = {
+        aws: [
+          "Walk me through this step by step in Console and AWS CLI",
+          "What could secretly cost money here?",
+          "Show a real production architecture example"
+        ],
+        coveo: [
+          "Show step-by-step build in Next.js + TypeScript",
+          "Give a full JSON request and response example",
+          "What is the most common bug or security mistake here?"
+        ],
+        react: [
+          "Show a real production bug and the clean fix",
+          "Compare this pattern with the Next.js App Router version",
+          "Walk me through a small hands-on build step by step"
+        ],
+        leetcode: [
+          "Show a line-by-line dry run on a tricky edge case",
+          "Give the brute force vs optimal TypeScript snippet",
+          "What follow-up twist do interviewers ask next?"
+        ]
+      };
+
+      const STORAGE_KEY = "dev_mastery_reader_state_v2";
+      let state = {
+        readIds: {},
+        fontScale: 1,
+        theme: null,
+        doubtsByLesson: {},
+        geminiKey: "",
+        geminiModel: "gemini-3.8-flash",
+        fmts: { examples: true, code: true, steps: true }
+      };
       try {
+        const legacy = JSON.parse(localStorage.getItem("dev_mastery_reader_state_v1") || "null");
+        if (legacy && typeof legacy === "object") {
+          state.readIds = legacy.readIds || {};
+          state.fontScale = typeof legacy.fontScale === "number" ? legacy.fontScale : 1;
+          state.theme = legacy.theme || null;
+        }
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
         if (saved && typeof saved === "object") {
-          state.readIds = saved.readIds || {};
-          state.fontScale = typeof saved.fontScale === "number" ? saved.fontScale : 1;
-          state.theme = saved.theme || null;
+          state = Object.assign(state, saved);
+          state.readIds = saved.readIds || state.readIds;
+          state.doubtsByLesson = saved.doubtsByLesson || {};
+          state.fmts = Object.assign({ examples: true, code: true, steps: true }, saved.fmts || {});
         }
       } catch (e) {}
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
 
       function applyTheme() {
         const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
         const t = state.theme || (prefersDark ? "dark" : "light");
         document.documentElement.setAttribute("data-theme", t);
         document.getElementById("theme-toggle").textContent = t === "dark" ? "☀" : "☾";
-      }
-
-      function saveState() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        const aiBtn = document.getElementById("ai-settings-btn");
+        if (aiBtn) aiBtn.classList.toggle("has-key", !!state.geminiKey);
       }
 
       let lessons = [];
@@ -599,6 +859,10 @@
       let searchQuery = "";
       let activeLessonId = lessons.length ? lessons[0].id : null;
       let mobileViewingArticle = false;
+      let draftDoubtText = "";
+      let statusMsg = { text: "", tone: "" };
+      let isAskingAi = false;
+      let codeCounter = 0;
 
       function escapeHtml(str) {
         return String(str)
@@ -617,19 +881,42 @@
         return out;
       }
 
-      function renderMarkdown(md) {
-        const blocks = String(md || "").trim().split(/\n\s*\n/);
-        return blocks.map(block => {
-          const lines = block.split("\n").map(l => l.trimEnd());
-          const allBullets = lines.every(l => /^[-*]\s+/.test(l.trim()));
-          const allOrdered = lines.every(l => /^\d+\.\s+/.test(l.trim()));
-          if (allBullets) {
-            return "<ul>" + lines.map(l => "<li>" + formatInline(l.trim().replace(/^[-*]\s+/, "")) + "</li>").join("") + "</ul>";
+      function renderMarkdownWithCode(md) {
+        const src = String(md || "").replace(/\r\n/g, "\n");
+        const parts = src.split(/(```[\w-]*\n[\s\S]*?```)/g);
+        return parts.map(part => {
+          const fence = part.match(/^```([\w-]*)\n([\s\S]*?)```$/);
+          if (fence) {
+            const id = `dyn-code-${++codeCounter}`;
+            const label = fence[1] ? fence[1].toUpperCase() : "CODE";
+            return `<div class="code-wrap">
+              <div class="sec-head-row">
+                <span class="sec-head">${escapeHtml(label)}</span>
+                <button type="button" class="btn-copy" data-copy-target="${id}">Copy</button>
+              </div>
+              <pre class="code-block"><code id="${id}">${escapeHtml(fence[2].replace(/\n$/, ""))}</code></pre>
+            </div>`;
           }
-          if (allOrdered) {
-            return "<ol>" + lines.map(l => "<li>" + formatInline(l.trim().replace(/^\d+\.\s+/, "")) + "</li>").join("") + "</ol>";
-          }
-          return "<p>" + lines.map(l => formatInline(l)).join("<br>") + "</p>";
+          const blocks = part.trim().split(/\n\s*\n/).filter(Boolean);
+          return blocks.map(block => {
+            const lines = block.split("\n").map(l => l.trimEnd());
+            const first = lines[0].trim();
+            if (/^#{1,4}\s+/.test(first) && lines.length === 1) {
+              return `<h4>${formatInline(first.replace(/^#{1,4}\s+/, ""))}</h4>`;
+            }
+            if (/^#{1,4}\s+/.test(first) && lines.length > 1) {
+              return `<h4>${formatInline(first.replace(/^#{1,4}\s+/, ""))}</h4>` + renderMarkdownWithCode(lines.slice(1).join("\n"));
+            }
+            const allBullets = lines.every(l => /^[-*]\s+/.test(l.trim()));
+            const allOrdered = lines.every(l => /^\d+\.\s+/.test(l.trim()));
+            if (allBullets) {
+              return "<ul>" + lines.map(l => "<li>" + formatInline(l.trim().replace(/^[-*]\s+/, "")) + "</li>").join("") + "</ul>";
+            }
+            if (allOrdered) {
+              return "<ol>" + lines.map(l => "<li>" + formatInline(l.trim().replace(/^\d+\.\s+/, "")) + "</li>").join("") + "</ol>";
+            }
+            return "<p>" + lines.map(l => formatInline(l)).join("<br>") + "</p>";
+          }).join("");
         }).join("");
       }
 
@@ -640,9 +927,126 @@
           if (!q) return true;
           const hay = [item.title, item.subtitle, item.phase, item.level, item.track]
             .concat((item.sections || []).map(s => (s.heading || "") + " " + (s.body || "")))
+            .concat((item.qa || []).map(qa => [qa.question, qa.answer, qa.example, qa.code, (qa.steps || []).join(" ")].join(" ")))
             .join(" ").toLowerCase();
           return hay.includes(q);
         });
+      }
+
+      function buildDoubtPrompt(item, question) {
+        const wants = [];
+        if (state.fmts.examples) wants.push("concrete real-world examples");
+        if (state.fmts.code) wants.push("clean copy-pasteable code snippets");
+        if (state.fmts.steps) wants.push("a numbered step-by-step build walkthrough (with verification/cleanup if applicable)");
+        const t = TRACKS[item.track] || TRACKS.all;
+        return [
+          `Doubt on [${t.label} Day ${item.day}]: ${item.title}`,
+          `Question: ${question}`,
+          `Please answer with: ${wants.join(", ") || "a concise explanation"}.`,
+          item.track === "aws" ? "Keep steps AWS Free Tier / $0-safe and flag any cost traps." : "",
+          item.track === "coveo" ? "Never expose Coveo API keys client-side; show safe React/Next.js + Search Token patterns when relevant." : "",
+          "",
+          "Article context summary:",
+          item.subtitle || ""
+        ].filter(Boolean).join("\n");
+      }
+
+      function buildArticleContext(item) {
+        const parts = [`Track: ${item.track.toUpperCase()} | Day ${item.day} | Title: ${item.title}`];
+        (item.sections || []).forEach(s => {
+          parts.push(`\n## ${s.heading}\n${s.body}`);
+        });
+        return parts.join("\n").slice(0, 6000);
+      }
+
+      async function askGemini(item, question) {
+        if (!state.geminiKey) {
+          openAiModal();
+          statusMsg = { text: "Add your Gemini API key once for live answers, or tap Copy Prompt.", tone: "" };
+          renderArticle();
+          return;
+        }
+        const model = (state.geminiModel || "gemini-3.8-flash").trim();
+        const wants = [];
+        if (state.fmts.examples) wants.push("a concrete real-world example");
+        if (state.fmts.code) wants.push("clean copy-pasteable fenced code snippet(s)");
+        if (state.fmts.steps) wants.push("a numbered step-by-step build guide (with a verification step)");
+
+        const sysPrompt = `You are a concise Staff Engineer mentor answering a developer's doubt about their daily 5-minute lesson.\nFormat your reply clearly with Markdown headings (###), including: ${wants.join(", ") || "a crisp explanation"}.\nSafety: For AWS, always prioritize Free Tier/$0 safety and cleanup steps. For Coveo, never put API keys in client-side code (use server-side Search Tokens). Keep it scannable and practical.`;
+
+        const userPrompt = `LESSON CONTEXT:\n${buildArticleContext(item)}\n\nUSER DOUBT:\n${question}`;
+
+        isAskingAi = true;
+        statusMsg = { text: `Asking ${model}...`, tone: "" };
+        renderArticle();
+
+        try {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": state.geminiKey
+              },
+              body: JSON.stringify({
+                systemInstruction: { parts: [{ text: sysPrompt }] },
+                contents: [{ role: "user", parts: [{ text: userPrompt }] }]
+              })
+            }
+          );
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error((data && data.error && data.error.message) || `HTTP ${res.status}`);
+          }
+          const text = ((data.candidates || [])[0]?.content?.parts || []).map(p => p.text || "").join("\n").trim();
+          if (!text) throw new Error("Empty response from Gemini API.");
+
+          if (!state.doubtsByLesson[item.id]) state.doubtsByLesson[item.id] = [];
+          state.doubtsByLesson[item.id].unshift({
+            id: `d-${Date.now()}`,
+            question,
+            answer: text,
+            model,
+            createdAt: new Date().toLocaleString()
+          });
+          draftDoubtText = "";
+          statusMsg = { text: "Answered & saved locally to this lesson.", tone: "ok" };
+          saveState();
+        } catch (err) {
+          statusMsg = { text: `AI request failed: ${err.message}. You can also use Copy Prompt.`, tone: "err" };
+        } finally {
+          isAskingAi = false;
+          renderArticle();
+          const panel = document.getElementById("ask-doubt-panel");
+          if (panel) panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
+
+      function copyText(text, btn, defaultLabel, okLabel) {
+        const done = () => {
+          if (btn) {
+            btn.textContent = okLabel || "Copied!";
+            setTimeout(() => { btn.textContent = defaultLabel || "Copy"; }, 1500);
+          }
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+        } else {
+          fallbackCopy(text, done);
+        }
+      }
+
+      function fallbackCopy(text, cb) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        if (cb) cb();
       }
 
       function renderTabs() {
@@ -663,6 +1067,8 @@
             const filtered = getFiltered();
             if (filtered.length && !filtered.some(l => l.id === activeLessonId)) {
               activeLessonId = filtered[0].id;
+              draftDoubtText = "";
+              statusMsg = { text: "", tone: "" };
             }
             mobileViewingArticle = false;
             renderAll();
@@ -703,6 +1109,7 @@
           const t = TRACKS[item.track] || TRACKS.all;
           const isActive = item.id === activeLessonId;
           const isRead = !!state.readIds[item.id];
+          const qaCount = (item.qa || []).length + ((state.doubtsByLesson[item.id] || []).length);
           return `<button type="button" data-lesson-id="${escapeHtml(item.id)}" class="lesson-card ${isActive ? "active" : ""}">
             <div class="card-meta">
               <span>${t.emoji} Day ${escapeHtml(item.day)} · ${escapeHtml(item.date)}</span>
@@ -713,6 +1120,7 @@
             <div class="chips">
               ${item.level ? `<span class="chip">${escapeHtml(item.level)}</span>` : ""}
               ${item.cost ? `<span class="chip">${escapeHtml(item.cost)}</span>` : ""}
+              ${qaCount ? `<span class="chip">💬 ${qaCount} Q&amp;A</span>` : ""}
             </div>
           </button>`;
         }).join("");
@@ -720,6 +1128,8 @@
         container.querySelectorAll("button[data-lesson-id]").forEach(btn => {
           btn.addEventListener("click", () => {
             activeLessonId = btn.getAttribute("data-lesson-id");
+            draftDoubtText = "";
+            statusMsg = { text: "", tone: "" };
             mobileViewingArticle = true;
             renderAll();
             window.scrollTo({ top: 0, behavior: "smooth" });
@@ -728,6 +1138,7 @@
       }
 
       function renderArticle() {
+        codeCounter = 0;
         const card = document.getElementById("article-card");
         const filtered = getFiltered();
         const item = filtered.find(l => l.id === activeLessonId) || lessons.find(l => l.id === activeLessonId);
@@ -744,10 +1155,13 @@
         const t = TRACKS[item.track] || TRACKS.all;
         const isRead = !!state.readIds[item.id];
         const fontPx = Math.round(15 * state.fontScale);
+        const qaItems = item.qa || [];
+        const savedDoubts = state.doubtsByLesson[item.id] || [];
+        const starters = STARTER_DOUBTS[item.track] || STARTER_DOUBTS.aws;
 
-        const sectionsHtml = (item.sections || []).map((sec, idx) => {
+        const sectionsHtml = (item.sections || []).map((sec) => {
           if (sec.type === "code") {
-            const codeId = `code-${idx}`;
+            const codeId = `dyn-code-${++codeCounter}`;
             return `<section class="sec">
               <div class="sec-head-row">
                 <h3 class="sec-head">${escapeHtml(sec.heading)}</h3>
@@ -760,14 +1174,59 @@
             const toneCls = sec.tone === "success" ? "success" : sec.tone === "warning" ? "warning" : "";
             return `<section class="callout ${toneCls}">
               <h3 class="sec-head">${escapeHtml(sec.heading)}</h3>
-              <div class="prose" style="font-size:${fontPx}px;">${renderMarkdown(sec.body)}</div>
+              <div class="prose" style="font-size:${fontPx}px;">${renderMarkdownWithCode(sec.body)}</div>
             </section>`;
           }
           return `<section class="sec">
             <h3 class="sec-head">${escapeHtml(sec.heading)}</h3>
-            <div class="prose" style="font-size:${fontPx}px;">${renderMarkdown(sec.body)}</div>
+            <div class="prose" style="font-size:${fontPx}px;">${renderMarkdownWithCode(sec.body)}</div>
           </section>`;
         }).join("");
+
+        const qaHtml = qaItems.map((qa, idx) => {
+          const codeId = `dyn-code-${++codeCounter}`;
+          const stepsHtml = (qa.steps && qa.steps.length)
+            ? `<div><div class="qa-label">Step-by-Step Build</div><ol class="qa-steps">${qa.steps.map(s => `<li>${formatInline(s)}</li>`).join("")}</ol></div>`
+            : "";
+          const exampleHtml = qa.example
+            ? `<div class="qa-example"><div class="qa-label">Example</div><div class="prose">${renderMarkdownWithCode(qa.example)}</div></div>`
+            : "";
+          const codeHtml = qa.code
+            ? `<div>
+                <div class="sec-head-row">
+                  <span class="qa-label" style="margin:0;">Code Snippet${qa.lang ? ` (${escapeHtml(qa.lang.toUpperCase())})` : ""}</span>
+                  <button type="button" class="btn-copy" data-copy-target="${codeId}">Copy</button>
+                </div>
+                <pre class="code-block"><code id="${codeId}">${escapeHtml(qa.code)}</code></pre>
+              </div>`
+            : "";
+          return `<details class="qa-item" ${idx === 0 && (item.track === "coveo" || item.track === "aws") ? "open" : ""}>
+            <summary>${escapeHtml(qa.question)}</summary>
+            <div class="qa-body">
+              <div><div class="qa-label">Answer</div><div class="prose" style="font-size:${Math.max(13, fontPx - 1)}px;">${renderMarkdownWithCode(qa.answer)}</div></div>
+              ${exampleHtml}
+              ${codeHtml}
+              ${stepsHtml}
+            </div>
+          </details>`;
+        }).join("");
+
+        const savedHtml = savedDoubts.map(d => `
+          <div class="saved-card">
+            <div class="saved-q">
+              <span>${escapeHtml(d.question)}</span>
+              <button type="button" class="btn-ghost-danger" data-del-doubt="${escapeHtml(d.id)}">Delete</button>
+            </div>
+            <div class="saved-meta">${escapeHtml(d.createdAt || "")}${d.model ? ` · Answered by ${escapeHtml(d.model)}` : " · Saved for review"}</div>
+            ${d.answer
+              ? `<div class="saved-answer prose" style="font-size:${Math.max(13, fontPx - 1)}px;">${renderMarkdownWithCode(d.answer)}</div>`
+              : `<div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn-copy" data-copy-doubt="${escapeHtml(d.id)}">Copy Prompt for Chat</button>
+                  <button type="button" class="btn-copy" data-ask-saved="${escapeHtml(d.id)}">✦ Answer with AI</button>
+                </div>`
+            }
+          </div>
+        `).join("");
 
         card.innerHTML = `
           <div class="article-head">
@@ -782,12 +1241,43 @@
             ${item.subtitle ? `<p class="article-sub">${escapeHtml(item.subtitle)}</p>` : ""}
             <div class="article-actions">
               <button id="mark-read-btn" type="button" class="btn-read ${isRead ? "done" : ""}">${isRead ? "✓ Marked as Read" : "Mark as Read"}</button>
+              <button id="jump-doubt-btn" type="button" class="btn-doubt-jump">💬 Ask a Doubt</button>
               ${item.level ? `<span class="chip">${escapeHtml(item.level)}</span>` : ""}
               ${item.cost ? `<span class="chip">${escapeHtml(item.cost)}</span>` : ""}
             </div>
           </div>
 
           <div class="article-body">${sectionsHtml}</div>
+
+          <section class="qa-section" id="qa-section">
+            <h3 class="qa-title">💬 Common Doubts &amp; Step-by-Step Builds</h3>
+            <p class="qa-sub">Real questions answered with examples, copyable code snippets, and step-by-step build guides.</p>
+            ${qaHtml || `<p style="font-size:0.82rem;color:var(--muted);">No preset Q&amp;A yet for this lesson — ask your doubt below!</p>`}
+
+            <div class="doubt-panel" id="ask-doubt-panel">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong style="font-size:0.88rem;">Ask a doubt about this article</strong>
+                <button type="button" id="inline-ai-settings" class="btn-copy">${state.geminiKey ? "✦ AI Connected" : "✦ Connect Gemini Key"}</button>
+              </div>
+              <div class="chip-row">
+                ${starters.map(s => `<button type="button" class="starter-chip" data-starter="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join("")}
+              </div>
+              <textarea id="doubt-input" class="doubt-textarea" placeholder="Type your doubt (e.g., How do I wire this into Next.js App Router? What command verifies cleanup?)">${escapeHtml(draftDoubtText)}</textarea>
+              <div class="fmt-row">
+                <label><input type="checkbox" id="fmt-examples" ${state.fmts.examples ? "checked" : ""} /> Examples</label>
+                <label><input type="checkbox" id="fmt-code" ${state.fmts.code ? "checked" : ""} /> Code snippets</label>
+                <label><input type="checkbox" id="fmt-steps" ${state.fmts.steps ? "checked" : ""} /> Step-by-step build</label>
+              </div>
+              <div class="doubt-actions">
+                <button type="button" id="ask-ai-btn" class="btn-primary" ${isAskingAi ? "disabled" : ""}>${isAskingAi ? "Thinking..." : "✦ Ask AI Live"}</button>
+                <button type="button" id="copy-prompt-btn" class="btn-secondary">Copy Prompt for Chat</button>
+                <button type="button" id="save-doubt-btn" class="btn-secondary">Save Doubt</button>
+              </div>
+              <div class="status-note ${statusMsg.tone}">${escapeHtml(statusMsg.text)}</div>
+            </div>
+
+            ${savedDoubts.length ? `<div class="saved-doubts"><div class="qa-label" style="margin-top:16px;">My Saved Doubts &amp; AI Answers (${savedDoubts.length})</div>${savedHtml}</div>` : ""}
+          </section>
 
           <footer class="article-foot">
             <span>${item.nextUp ? `<strong>Up next:</strong> ${escapeHtml(item.nextUp)}` : ""}</span>
@@ -805,19 +1295,134 @@
           });
         }
 
-        card.querySelectorAll("button[data-copy-target]").forEach(btn => {
+        const jumpBtn = document.getElementById("jump-doubt-btn");
+        if (jumpBtn) {
+          jumpBtn.addEventListener("click", () => {
+            const panel = document.getElementById("ask-doubt-panel");
+            if (panel) panel.scrollIntoView({ behavior: "smooth", block: "center" });
+            setTimeout(() => {
+              const ta = document.getElementById("doubt-input");
+              if (ta) ta.focus();
+            }, 350);
+          });
+        }
+
+        const inlineAi = document.getElementById("inline-ai-settings");
+        if (inlineAi) inlineAi.addEventListener("click", openAiModal);
+
+        const ta = document.getElementById("doubt-input");
+        if (ta) ta.addEventListener("input", (e) => { draftDoubtText = e.target.value; });
+
+        ["examples", "code", "steps"].forEach(k => {
+          const cb = document.getElementById(`fmt-${k}`);
+          if (cb) cb.addEventListener("change", (e) => { state.fmts[k] = e.target.checked; saveState(); });
+        });
+
+        card.querySelectorAll("button[data-starter]").forEach(btn => {
           btn.addEventListener("click", () => {
-            const codeEl = document.getElementById(btn.getAttribute("data-copy-target"));
-            if (!codeEl) return;
-            const text = codeEl.textContent || "";
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(text).then(() => {
-                btn.textContent = "Copied!";
-                setTimeout(() => { btn.textContent = "Copy"; }, 1400);
-              }).catch(() => {});
+            draftDoubtText = btn.getAttribute("data-starter") || "";
+            const input = document.getElementById("doubt-input");
+            if (input) { input.value = draftDoubtText; input.focus(); }
+          });
+        });
+
+        const askBtn = document.getElementById("ask-ai-btn");
+        if (askBtn) {
+          askBtn.addEventListener("click", () => {
+            const q = (draftDoubtText || "").trim();
+            if (!q) {
+              statusMsg = { text: "Type a doubt or tap a starter chip first.", tone: "err" };
+              renderArticle();
+              return;
+            }
+            askGemini(item, q);
+          });
+        }
+
+        const copyPromptBtn = document.getElementById("copy-prompt-btn");
+        if (copyPromptBtn) {
+          copyPromptBtn.addEventListener("click", () => {
+            const q = (draftDoubtText || "").trim();
+            if (!q) {
+              statusMsg = { text: "Type a doubt or tap a starter chip first.", tone: "err" };
+              renderArticle();
+              return;
+            }
+            copyText(buildDoubtPrompt(item, q), copyPromptBtn, "Copy Prompt for Chat", "Prompt copied!");
+            statusMsg = { text: "Prompt copied — paste into Antigravity chat to get an answer saved to this repo.", tone: "ok" };
+            const note = card.querySelector(".status-note");
+            if (note) { note.textContent = statusMsg.text; note.className = "status-note ok"; }
+          });
+        }
+
+        const saveBtn = document.getElementById("save-doubt-btn");
+        if (saveBtn) {
+          saveBtn.addEventListener("click", () => {
+            const q = (draftDoubtText || "").trim();
+            if (!q) {
+              statusMsg = { text: "Type a doubt or tap a starter chip first.", tone: "err" };
+              renderArticle();
+              return;
+            }
+            if (!state.doubtsByLesson[item.id]) state.doubtsByLesson[item.id] = [];
+            state.doubtsByLesson[item.id].unshift({
+              id: `d-${Date.now()}`,
+              question: q,
+              answer: "",
+              createdAt: new Date().toLocaleString()
+            });
+            draftDoubtText = "";
+            statusMsg = { text: "Saved under My Saved Doubts below.", tone: "ok" };
+            saveState();
+            renderAll();
+          });
+        }
+
+        card.querySelectorAll("button[data-del-doubt]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-del-doubt");
+            state.doubtsByLesson[item.id] = (state.doubtsByLesson[item.id] || []).filter(d => d.id !== id);
+            saveState();
+            renderAll();
+          });
+        });
+
+        card.querySelectorAll("button[data-copy-doubt]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-copy-doubt");
+            const d = (state.doubtsByLesson[item.id] || []).find(x => x.id === id);
+            if (d) copyText(buildDoubtPrompt(item, d.question), btn, "Copy Prompt for Chat", "Copied!");
+          });
+        });
+
+        card.querySelectorAll("button[data-ask-saved]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-ask-saved");
+            const d = (state.doubtsByLesson[item.id] || []).find(x => x.id === id);
+            if (d) {
+              state.doubtsByLesson[item.id] = (state.doubtsByLesson[item.id] || []).filter(x => x.id !== id);
+              saveState();
+              askGemini(item, d.question);
             }
           });
         });
+
+        card.querySelectorAll("button[data-copy-target]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const codeEl = document.getElementById(btn.getAttribute("data-copy-target"));
+            if (codeEl) copyText(codeEl.textContent || "", btn, "Copy", "Copied!");
+          });
+        });
+      }
+
+      function openAiModal() {
+        document.getElementById("gemini-key-input").value = state.geminiKey || "";
+        document.getElementById("gemini-model-input").value = state.geminiModel || "gemini-3.8-flash";
+        document.getElementById("ai-modal").classList.add("open");
+      }
+
+      function closeAiModal() {
+        document.getElementById("ai-modal").classList.remove("open");
       }
 
       function syncResponsivePanes() {
@@ -846,6 +1451,30 @@
         state.theme = cur === "dark" ? "light" : "dark";
         saveState();
         applyTheme();
+      });
+
+      document.getElementById("ai-settings-btn").addEventListener("click", openAiModal);
+      document.getElementById("close-ai-modal").addEventListener("click", closeAiModal);
+      document.getElementById("ai-modal").addEventListener("click", (e) => {
+        if (e.target.id === "ai-modal") closeAiModal();
+      });
+      document.getElementById("save-ai-key").addEventListener("click", () => {
+        state.geminiKey = document.getElementById("gemini-key-input").value.trim();
+        state.geminiModel = document.getElementById("gemini-model-input").value.trim() || "gemini-3.8-flash";
+        saveState();
+        applyTheme();
+        closeAiModal();
+        statusMsg = { text: state.geminiKey ? "Gemini key saved locally in this browser." : "Key cleared.", tone: "ok" };
+        renderArticle();
+      });
+      document.getElementById("clear-ai-key").addEventListener("click", () => {
+        state.geminiKey = "";
+        document.getElementById("gemini-key-input").value = "";
+        saveState();
+        applyTheme();
+        closeAiModal();
+        statusMsg = { text: "Saved API key cleared.", tone: "" };
+        renderArticle();
       });
 
       document.getElementById("back-to-list").addEventListener("click", () => {
