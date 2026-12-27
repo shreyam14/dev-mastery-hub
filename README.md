@@ -14,7 +14,7 @@
 
 | Track | Tag | Schedule (IST) | Current Day | Current Phase | Completed | Quick Checks | Last Updated | Next Run |
 | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- | :--- |
-| AWS Master Engineer | `☁️ [AWS]` | 8:00 AM daily | Day 0 | Phase 1: Foundations | 0 | 0 | 2026-12-26 (setup) | Dec 27, 8:00 AM |
+| AWS Master Engineer | `☁️ [AWS]` | 8:00 AM daily | Day 1 | Phase 1: Foundations | 0 | 0 | 2026-12-27 | Dec 28, 8:00 AM |
 | React + Next.js | `⚛️ [REACT-NEXT]` | 9:00 AM daily | Day 0 | Phase 1: Modern React & TS | 0 | 0 | 2026-12-26 (setup) | Dec 27, 9:00 AM |
 | Coveo | `🔎 [COVEO]` | 1:00 PM daily | Day 0 | Phase 1: Platform Foundations | 0 | 0 | 2026-12-26 (setup) | Dec 27, 1:00 PM |
 | LeetCode (TypeScript) | `🧠 [LEETCODE]` | 7:00 PM daily | Day 1 | Phase 1: Arrays & Hashing | 0 | 0 | 2026-12-26 | Dec 27, 7:00 PM |
@@ -83,6 +83,7 @@ flowchart LR
 
 | Date (IST) | Track | Day | Topic / Problem | Status | Micro-Project | Quick Check | Key Takeaway / Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 2026-12-27 | `☁️ [AWS]` | Day 1 | Global Infrastructure & \$0 Safety Net | 🆕 Delivered | Zero-Spend Budget & 85% alert | Pending | Regions vs AZs vs Edge; Free vs Paid plan guardrails |
 | 2026-12-26 | `🧠 [LEETCODE]` | Day 1 | Two Sum (LC #1) — Arrays & Hashing (Easy) | 🆕 Delivered | — | Pending | Complement lookup via `Map` in O(n) |
 | 2026-12-26 | ALL | Setup | Automated 4-track dev curriculum + progress tracker + GitHub Pages reader initialized | ✅ Done | — | — | Staggered at 8 AM, 9 AM, 1 PM, 7 PM IST |
 
