@@ -265,6 +265,54 @@
   <script id="lessons-data" type="application/json">
 [
   {
+    "id": "aws-day-1",
+    "track": "aws",
+    "day": 1,
+    "phase": "Phase 1 · Foundations",
+    "date": "2026-12-27",
+    "readTime": "5 min",
+    "level": "Beginner",
+    "cost": "$0 Free Tier",
+    "title": "AWS Global Infrastructure & Your $0 Safety Net",
+    "subtitle": "How AWS stays online worldwide — and how to learn without ever getting a surprise bill.",
+    "nextUp": "Tomorrow (8:00 AM IST): Day 2 — Root Account Lockdown & IAM Fundamentals",
+    "sections": [
+      {
+        "heading": "Why This Matters",
+        "type": "markdown",
+        "body": "Think of AWS like a global restaurant chain. **Regions** are cities (e.g., Mumbai `ap-south-1`, N. Virginia `us-east-1`). **Availability Zones (AZs)** are separate kitchens across that city with independent power and fiber — if one kitchen floods, the others keep serving. **Edge Locations** are express pickup counters near customers worldwide that cache content fast via CloudFront and Route 53.\n\nBefore cooking a single meal, every senior AWS engineer wires up the **smoke alarm**: billing alerts and a clear understanding of your Free Tier plan so learning stays completely stress-free."
+      },
+      {
+        "heading": "Core Concepts",
+        "type": "markdown",
+        "body": "- **Region (`ap-south-1`, `us-east-1`):** An isolated geographic area. Choose a Region close to your users for low latency, data residency compliance, and service availability. Most AWS services are *regional*.\n- **Availability Zone (AZ):** One or more discrete data centers inside a Region with redundant power, networking, and connectivity (typically 3+ AZs per Region, like `ap-south-1a`, `1b`, `1c`). Spreading servers across ≥2 AZs gives you **high availability**.\n- **Edge Locations (PoPs):** 600+ global cache nodes used by CloudFront and Route 53 to shave milliseconds off user requests.\n- **Modern Free Tier (Free vs. Paid plan):** New accounts (opened since July 2025) start with **$100 in credits** (plus up to **$100 more** from starter activities) and choose either a **Free plan** (never billed; closes after 6 months or when credits run out) or a **Paid plan** (pay-as-you-go after credits, with 30+ **Always Free** monthly allowances like 1M Lambda requests & 25 GB DynamoDB).\n- **Classic beginner gotcha:** Forgetting a resource in a *different* Region (e.g., launching an EC2 in `us-east-1` while checking `ap-south-1`). Idle public IPv4 addresses (~$3.65/mo) and NAT Gateways (~$32.85/mo) quietly burn credits or money."
+      },
+      {
+        "heading": "Cheat Sheet — Mental Model",
+        "type": "code",
+        "lang": "bash",
+        "body": "User ──► Edge Location (CloudFront / Route 53 cache)\n           │\n           ▼\n      AWS Region (e.g., ap-south-1 · Mumbai)\n      ├── AZ-a (independent power + network)\n      ├── AZ-b (independent power + network)\n      └── AZ-c (independent power + network)\n\n# Safety rule: 2 free AWS Budgets/month · Always check top-right Region selector!"
+      },
+      {
+        "heading": "Micro-Project — Set Up Your $0 Guardrails (5 Min)",
+        "type": "markdown",
+        "body": "No cloud resources are spun up today — we're arming your account's free billing alarms.\n\n1. Open the AWS Console and search **Billing and Cost Management**.\n2. In the left sidebar, click **Billing preferences** → check **Receive Free Tier Usage Alerts**, enter your primary email, and save (AWS emails you at **85%** of any Free Tier limit).\n3. Click **Budgets** → **Create budget**.\n4. Choose **Use a template (simplified)** → **Zero spend budget**.\n5. Name it `zero-spend-guard`, enter your email address, and click **Create budget** (alerts immediately if spend passes **$0.01**).\n6. **Optional check:** Switch the top-right Region menu to your preferred home Region (e.g., **Mumbai `ap-south-1`**) and pin it mentally as your default.\n\n**Verification:** Under **Budgets**, `zero-spend-guard` shows status **OK** with a **$0.01** threshold email alert."
+      },
+      {
+        "heading": "Cleanup ($0 Safety)",
+        "type": "callout",
+        "tone": "success",
+        "body": "**Keep this budget active!** AWS gives you **2 free active budgets per month**, so `zero-spend-guard` costs **$0** and protects every lab from Day 2 onward. No billable resources were created today."
+      },
+      {
+        "heading": "Quick Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Scenario:** You deploy two web servers in Mumbai — **both** inside `ap-south-1a` — behind a load balancer. A power event takes down `ap-south-1a`. Does your app stay up? What single architecture change fixes it?\n\nReply in chat with your answer, `\"done\"`, or `\"stuck\"`."
+      }
+    ]
+  },
+  {
     "id": "leetcode-day-1",
     "track": "leetcode",
     "day": 1,
