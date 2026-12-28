@@ -350,6 +350,80 @@
   <script id="lessons-data" type="application/json">
 [
   {
+    "id": "react-day-2",
+    "track": "react",
+    "day": 2,
+    "phase": "Phase 1 · Modern React & TS Foundations",
+    "date": "2026-12-28",
+    "readTime": "5 min",
+    "level": "Beginner",
+    "cost": "",
+    "title": "Component Composition & Typed Props",
+    "subtitle": "Stop building prop-monster components — compose with children and discriminated unions.",
+    "nextUp": "Tomorrow (9:00 AM IST): Day 3 — TypeScript Generics in React Components",
+    "sections": [
+      {
+        "heading": "Yesterday's Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**3-setter bug hunt:** Starting at `0`, `setCount(count + 1)` → `1`, `prev => prev + 10` → `11`, then `setCount(count + 5)` **replaces** the queue with `0 + 5` = **`5`** — committed in **1 batched render**."
+      },
+      {
+        "heading": "Why This Matters",
+        "type": "markdown",
+        "body": "Every codebase eventually grows a `<Modal title=\"...\" subtitle=\"...\" showClose icon=\"warn\" footerBtnText=\"...\" footerVariant=\"danger\" />` — a 20-prop monster nobody wants to touch.\n\nThink of **LEGO bricks (`children`)** instead of a Swiss Army knife. Composing small components with **strict TypeScript prop unions** makes impossible UI states unrepresentable at compile time and cuts prop drilling dramatically."
+      },
+      {
+        "heading": "Core Concepts",
+        "type": "markdown",
+        "body": "- **Prefer `children` over config props:** Passing JSX via `children` (or named slots like `header`, `footer`) keeps layout wrappers decoupled from the data rendered inside them.\n- **Discriminated unions beat boolean soup:** Replace `{ isLoading?: boolean; isError?: boolean; data?: User }` with a `status` union so TypeScript narrows fields automatically and bans invalid combos.\n- **Spread native attributes safely:** Use `React.ComponentProps<\"button\">` to inherit `onClick`, `disabled`, `aria-*`, and `ref` (React 19 passes `ref` as a normal prop — no `forwardRef` needed!).\n- **Classic gotcha:** Destructuring `props` with `...rest` and forgetting to omit conflicting keys when customizing `onChange` or `type` causes subtle TS errors or overwrites your defaults (always put `{...rest}` *before* locked defaults, or explicitly `Omit<...>`)."
+      },
+      {
+        "heading": "Mini Code Snippet",
+        "type": "code",
+        "lang": "tsx",
+        "body": "import type { ComponentProps, ReactNode } from \"react\";\n\ntype AsyncBannerProps =\n  | { status: \"loading\" }\n  | { status: \"error\"; message: string; onRetry: () => void }\n  | { status: \"success\"; children: ReactNode };\n\nexport function AsyncBanner(props: AsyncBannerProps) {\n  if (props.status === \"loading\") return <p>Loading...</p>;\n  if (props.status === \"error\") {\n    return (\n      <div role=\"alert\">\n        <span>{props.message}</span>\n        <button type=\"button\" onClick={props.onRetry}>Retry</button>\n      </div>\n    );\n  }\n  return <section>{props.children}</section>;\n}\n\ntype IconBtnProps = Omit<ComponentProps<\"button\">, \"type\"> & { label: string };\nexport function PrimaryButton({ label, className = \"\", ...rest }: IconBtnProps) {\n  return <button {...rest} type=\"button\" className={`px-3 py-2 rounded ${className}`}>{label}</button>;\n}"
+      },
+      {
+        "heading": "Micro-Project — Kill a Prop Monster (5–10 Min)",
+        "type": "markdown",
+        "body": "1. Open your React/Next.js sandbox and add `AsyncBanner` above.\n2. Try rendering `<AsyncBanner status=\"error\" />` — confirm **TypeScript immediately blocks it** (missing `message` and `onRetry`).\n3. Try rendering `<AsyncBanner status=\"loading\" message=\"Oops\" />` — confirm TS rejects invalid props for that variant.\n4. Build a tiny `<Card>` shell taking `{ children: ReactNode }` and pass `<AsyncBanner status=\"success\"><h3>Saved!</h3></AsyncBanner>` inside it.\n\n**Verification:** Valid states compile cleanly, impossible states fail at edit time (zero runtime guesswork!)."
+      },
+      {
+        "heading": "Quick Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Bug Hunt:** In `PrimaryButton`, what happens if you write `<button type=\"button\" {...rest} />` and a caller passes `type=\"submit\"` vs. `<button {...rest} type=\"button\" />`? And why is `Omit<ComponentProps<\"button\">, \"type\">` even cleaner?\n\nReply in chat with your answer, `\"done\"`, or a doubt."
+      }
+    ],
+    "qa": [
+      {
+        "question": "How do I extend native HTML elements in React 19 + TypeScript without `forwardRef`?",
+        "answer": "In React 19+, `ref` is just a regular prop! Using `ComponentProps<\"input\">` automatically includes standard HTML attributes **plus** `ref`, eliminating `React.forwardRef` boilerplate.",
+        "example": "Building a reusable `<TextInput>` that forwards `placeholder`, `value`, `onChange`, `aria-label`, and `ref` seamlessly:",
+        "lang": "tsx",
+        "code": "import type { ComponentProps } from \"react\";\n\ntype TextInputProps = ComponentProps<\"input\"> & {\n  label: string;\n  error?: string;\n};\n\nexport function TextInput({ label, error, id, ...inputProps }: TextInputProps) {\n  const inputId = id ?? label.toLowerCase().replace(/\\s+/g, \"-\");\n  return (\n    <div className=\"space-y-1\">\n      <label htmlFor={inputId}>{label}</label>\n      <input id={inputId} aria-invalid={!!error} {...inputProps} />\n      {error && <p role=\"alert\">{error}</p>}\n    </div>\n  );\n}",
+        "steps": [
+          "Import `ComponentProps` as a **type-only** import so zero runtime JS is emitted.",
+          "Destructure custom props (`label`, `error`, `id`) so they aren't accidentally spread onto the DOM `<input>`.",
+          "Spread `{...inputProps}` onto the underlying element so callers keep full native typing and `ref` access."
+        ]
+      },
+      {
+        "question": "How does `children` composition also help in Next.js App Router (Server + Client Components)?",
+        "answer": "A Client Component (`\"use client\"`) **cannot import** a Server Component directly — but it **can render** one passed via `children`! That keeps heavy DB/API fetches on the server while keeping the wrapper interactive.",
+        "example": "A collapsible sidebar (`ClientSidebar`) wraps a server-fetched `<UserStats />` component passed from `page.tsx` (Server Component).",
+        "lang": "tsx",
+        "code": "// app/dashboard/page.tsx (Server Component)\nimport { ClientSidebar } from \"./ClientSidebar\";\nimport { UserStats } from \"./UserStats\"; // fetches DB directly on server\n\nexport default function DashboardPage() {\n  return (\n    <ClientSidebar>\n      <UserStats /> {/* Stays 100% server-rendered! */}\n    </ClientSidebar>\n  );\n}",
+        "steps": [
+          "Keep `ClientSidebar` tiny with `\"use client\"` and `{ children: ReactNode }`.",
+          "Compose `<UserStats />` inside `page.tsx` instead of importing it inside `ClientSidebar.tsx`.",
+          "Result: database code never enters the browser JS bundle, and interactive toggle state still works instantly."
+        ]
+      }
+    ]
+  },
+  {
     "id": "aws-day-2",
     "track": "aws",
     "day": 2,
