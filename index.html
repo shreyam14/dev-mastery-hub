@@ -350,6 +350,89 @@
   <script id="lessons-data" type="application/json">
 [
   {
+    "id": "leetcode-day-3",
+    "track": "leetcode",
+    "day": 3,
+    "phase": "Phase 1 · Arrays & Hashing",
+    "date": "2026-12-28",
+    "readTime": "5 min",
+    "level": "Medium",
+    "cost": "",
+    "title": "Group Anagrams (LC #49)",
+    "subtitle": "Turn every word into a delimiter-safe 26-count signature and bucket in O(n · k).",
+    "nextUp": "Tomorrow (7:00 PM IST): Day 4 — Top K Frequent Elements via Bucket Sort (Medium)",
+    "sections": [
+      {
+        "heading": "Yesterday's Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Unicode Anagram early exit:** Iterate `Array.from(s)` into a `Map<string, number>`, then loop `Array.from(t)` and return `false` immediately if `!freq.get(ch)`. Time `O(n)`, Space `O(k)`."
+      },
+      {
+        "heading": "The Problem",
+        "type": "markdown",
+        "body": "Given an array of strings `strs`, group the **anagrams** together. You may return the groups in any order.\n\n- **Example:** `[\"eat\", \"tea\", \"tan\", \"ate\", \"nat\", \"bat\"]` → `[[\"eat\", \"tea\", \"ate\"], [\"tan\", \"nat\"], [\"bat\"]]`\n- **Constraints:** `1 <= strs.length <= 10⁴`, `0 <= strs[i].length <= 100` (lowercase `a–z`)."
+      },
+      {
+        "heading": "Pattern Trigger — The Aha!",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Naive / quick approach:** Sort each word as the map key → `O(n · k log k)` (where `k` is max word length).\n\n**Interview cue:** Whenever a problem asks *\"group items that behave the same under reordering\"*, invent a **canonical signature key** and bucket into a **`Map<string, T[]>`**.\n\nUsing Day 2's 26-slot frequency array joined with `#` gives a **unique signature in `O(k)` per word** — total **`O(n · k)`** with zero sorting!"
+      },
+      {
+        "heading": "Dry-Run Walkthrough",
+        "type": "markdown",
+        "body": "Input: `[\"eat\", \"tea\", \"bat\"]`\n\n1. `\"eat\"` → `a:1, e:1, t:1` → key `\"1#0#...#1#...#1#...\"` → bucket `[\"eat\"]`\n2. `\"tea\"` → **same key!** → push to bucket `[\"eat\", \"tea\"]`\n3. `\"bat\"` → `a:1, b:1, t:1` → different key → bucket `[\"bat\"]`\n4. Return `Array.from(groups.values())`."
+      },
+      {
+        "heading": "Clean TypeScript Solution",
+        "type": "code",
+        "lang": "ts",
+        "body": "function groupAnagrams(strs: string[]): string[][] {\n  const groups = new Map<string, string[]>();\n  const base = \"a\".charCodeAt(0);\n\n  for (const word of strs) {\n    const counts = new Int32Array(26);\n    for (let i = 0; i < word.length; i++) {\n      counts[word.charCodeAt(i) - base]++;\n    }\n    const key = counts.join(\"#\"); // delimiter avoids count collisions!\n    const bucket = groups.get(key);\n    if (bucket) bucket.push(word);\n    else groups.set(key, [word]);\n  }\n\n  return Array.from(groups.values());\n}"
+      },
+      {
+        "heading": "Complexity",
+        "type": "markdown",
+        "body": "- **Time:** `O(n · k)` — count every character once plus constant 26-slot `join(\"#\")` per word.\n- **Space:** `O(n · k)` — stores all `n` words and their keys across the output map."
+      },
+      {
+        "heading": "Pitfalls & Edge Cases",
+        "type": "markdown",
+        "body": "- **The delimiter collision bug:** Writing `counts.join(\"\")` breaks when a letter appears 10+ times! `[1, 10]` and `[11, 0]` both turn into `\"110\"`. Always include `#` (or `,`).\n- **Empty strings:** `[\"\"]` and `[\"\", \"\"]` work cleanly because all-zero counts produce the identical key `\"0#0#...#0\"`.\n- **Use `Map`, not `{}`:** Keys in plain JS objects collide with prototype properties like `constructor` and `toString`."
+      },
+      {
+        "heading": "5-Min Micro-Practice",
+        "type": "callout",
+        "tone": "success",
+        "body": "**Twist:** How would you return the anagram groups **sorted by group size descending**, and alphabetically within each group?\n\nReply in chat with your approach + complexity, `\"done\"`, `\"hint\"`, or a doubt."
+      }
+    ],
+    "qa": [
+      {
+        "question": "Why does `counts.join(\"\")` fail? Show an exact colliding test case.",
+        "answer": "Without a separator, multi-digit counts blur into adjacent letter buckets. That makes two completely different words produce the **exact same hash key** and silently land in the wrong group!",
+        "example": "`\"bdddddddddd\"` (1 `b`, 10 `d`s) and `\"bbbbbbbbbbc\"` (10 `b`s, 1 `c`) collide under `join(\"\")`!",
+        "lang": "ts",
+        "code": "// counts for \"bdddddddddd\": [0, 1, 0, 10, 0, ...]\n// counts for \"bbbbbbbbbbc\": [0, 10, 1, 0, 0, ...]\n\n// ❌ join(\"\"):\n\"0\" + \"1\" + \"0\" + \"10\" + \"0\" // -> \"010100...\"\n\"0\" + \"10\" + \"1\" + \"0\" + \"0\" // -> \"010100...\"  COLLISION!\n\n// ✅ join(\"#\"):\n// \"0#1#0#10#0...\" !== \"0#10#1#0#0...\"  SAFE!",
+        "steps": [
+          "Always add a non-digit delimiter (`\"#\"`, `\",\"`, or `\":\"`) when serializing numeric arrays into string keys.",
+          "Test with repeated letters >= 10 whenever reviewing hash-signature solutions."
+        ]
+      },
+      {
+        "question": "Compare the sort-key version (`O(n · k log k)`) vs. count-key (`O(n · k)`) — when is sort-key fine?",
+        "answer": "For **very short words** (`k <= 10`) or **arbitrary Unicode**, sorting `Array.from(word).sort().join(\"\")` is shorter to write and avoids the 26-letter limit. For long ASCII strings, the 26-count key wins decisively.",
+        "example": "Alternative sort-key implementation (works for Unicode too):",
+        "lang": "ts",
+        "code": "function groupAnagramsSort(strs: string[]): string[][] {\n  const groups = new Map<string, string[]>();\n  for (const word of strs) {\n    const key = Array.from(word).sort().join(\"\");\n    const bucket = groups.get(key);\n    if (bucket) bucket.push(word);\n    else groups.set(key, [word]);\n  }\n  return Array.from(groups.values());\n}",
+        "steps": [
+          "State **both** approaches in interviews: mention `sort` first (`O(n · k log k)`), then optimize to the 26-count key (`O(n · k)`).",
+          "Clarify character set constraints (`a–z` vs. Unicode) before choosing `Int32Array(26)`."
+        ]
+      }
+    ]
+  },
+  {
     "id": "coveo-day-2",
     "track": "coveo",
     "day": 2,
