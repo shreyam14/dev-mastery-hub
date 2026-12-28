@@ -350,6 +350,88 @@
   <script id="lessons-data" type="application/json">
 [
   {
+    "id": "aws-day-2",
+    "track": "aws",
+    "day": 2,
+    "phase": "Phase 1 · Foundations",
+    "date": "2026-12-28",
+    "readTime": "5 min",
+    "level": "Beginner",
+    "cost": "$0 Free Tier",
+    "title": "Root Account Lockdown & IAM Fundamentals",
+    "subtitle": "Lock away the master key, enable MFA, and never log in as root for daily engineering.",
+    "nextUp": "Tomorrow (8:00 AM IST): Day 3 — Reading & Writing IAM JSON Policies (Least Privilege)",
+    "sections": [
+      {
+        "heading": "Yesterday's Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**`ap-south-1a` outage:** Your app goes **100% down** because both servers share one failure domain. **Fix:** Spread instances across at least **two AZs** (`ap-south-1a` and `ap-south-1b`) behind a load balancer."
+      },
+      {
+        "heading": "Why This Matters",
+        "type": "markdown",
+        "body": "Your AWS **root user** is the hotel owner's skeleton key — it can close the account, wipe backups, and spend unlimited money. Nobody uses it to clean rooms.\n\n**IAM (Identity and Access Management)** lets you issue scoped staff badges (**Users**, **Groups**, and **Roles**) with **MFA** and **least-privilege policies** so one leaked laptop or bug can't blow up your entire AWS account."
+      },
+      {
+        "heading": "Core Concepts",
+        "type": "markdown",
+        "body": "- **IAM is Global:** There is no Region selector for IAM — users, groups, roles, and policies apply across your entire AWS account.\n- **User vs. Group vs. Role:** **Users** are long-term identities for humans (with password/MFA). **Groups** hold users and receive permissions (never attach policies directly to individuals!). **Roles** issue *temporary* credentials via **STS** for services (EC2, Lambda) or CI/CD.\n- **Root User Rules:** Enable **MFA** immediately, **never** create Root Access Keys, and store the root password in a password manager.\n- **IAM Billing Toggle:** Even an `AdministratorAccess` IAM user gets **Access Denied** on Billing pages until the root user enables **IAM user and role access to Billing information**.\n- **Classic beginner gotcha:** Attaching `AdministratorAccess` directly to every IAM user or creating permanent access keys for EC2/Lambda instead of using an **IAM Role**."
+      },
+      {
+        "heading": "Cheat Sheet — Mental Model",
+        "type": "code",
+        "lang": "bash",
+        "body": "Root User (MFA ON · No Access Keys · Locked Away)\n   └── Enables IAM Billing Access (one-time)\n\nDaily Work ──► IAM Group: \"Admins\" (Policy: AdministratorAccess)\n                 └── IAM User: \"shreyam-admin\" (MFA ON)\n\nApps/Cloud ──► IAM Role (temporary STS creds · NO hardcoded keys!)\n\n# Cost: IAM Users, Groups, Roles & Policies are ALWAYS FREE ($0)."
+      },
+      {
+        "heading": "Micro-Project — Lock Down Root & Create Daily Admin (5–10 Min)",
+        "type": "markdown",
+        "body": "1. Sign in as **Root** → open **IAM** (top-right shows **Global**).\n2. Under **Security recommendations**, click **Add MFA for root user** → attach an **Authenticator app** (Google Authenticator / Authy / 1Password).\n3. Click your account name (top-right) → **Account** → scroll to **IAM user and role access to Billing information** → **Edit** → **Activate IAM access**.\n4. Back in **IAM → User groups → Create group** named `Admins`, attach `AdministratorAccess`, and create it.\n5. Go to **IAM → Users → Create user** named `daily-admin` → enable Console access → add to group `Admins` → **enable MFA** on `daily-admin` too.\n6. Optional: **IAM → Dashboard → Create account alias** (e.g., `shreyam-aws-lab`) for a friendlier sign-in URL.\n7. Sign out of Root and sign back in using `daily-admin`.\n\n**Verification:** Top-right shows `daily-admin` (not `Root`), **IAM Dashboard** shows green checkmarks for Root MFA, and **Billing** opens without Access Denied."
+      },
+      {
+        "heading": "Cleanup ($0 Safety)",
+        "type": "callout",
+        "tone": "success",
+        "body": "**Keep Root MFA & `daily-admin`!** IAM is **$0 Always Free** permanently. Verify under **Root → Security credentials → Access keys** that **zero** root access keys exist."
+      },
+      {
+        "heading": "Quick Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Scenario:** You assign an IAM user `daily-admin` the AWS managed policy `AdministratorAccess`, yet when they open **Billing → Bills**, they see **\"You need permissions.\"** Why, and which user must fix it?\n\nReply in chat with your answer, `\"done\"`, or a doubt."
+      }
+    ],
+    "qa": [
+      {
+        "question": "Walk me through creating a least-privilege IAM Group + Test User via AWS CLI (with verification & cleanup).",
+        "answer": "In real teams, you never grant `AdministratorAccess` for read-only debugging. Below is a safe, **$0 Always Free** CLI lab creating a `DevReaders` group with `ReadOnlyAccess` and a temporary user `lab-reader`, then cleanly deleting them so your account stays spotless.",
+        "example": "Giving a new teammate safe read-only console inspection rights across AWS services without letting them create or delete paid resources:",
+        "lang": "bash",
+        "code": "# 1. Create a group & attach AWS managed ReadOnlyAccess policy\naws iam create-group --group-name DevReaders\naws iam attach-group-policy \\\n  --group-name DevReaders \\\n  --policy-arn arn:aws:iam::aws:policy/ReadOnlyAccess\n\n# 2. Create a temporary user & add to the group\naws iam create-user --user-name lab-reader\naws iam add-user-to-group \\\n  --user-name lab-reader \\\n  --group-name DevReaders\n\n# 3. Verify membership & attached policies\naws iam get-group --group-name DevReaders\naws iam list-attached-group-policies --group-name DevReaders\n\n# 4. CLEANUP ($0 tidy hygiene — remove in reverse order!)\naws iam remove-user-from-group --user-name lab-reader --group-name DevReaders\naws iam delete-user --user-name lab-reader\naws iam detach-group-policy \\\n  --group-name DevReaders \\\n  --policy-arn arn:aws:iam::aws:policy/ReadOnlyAccess\naws iam delete-group --group-name DevReaders",
+        "steps": [
+          "Ensure you run AWS CLI using your **IAM admin user / SSO role** (never root access keys).",
+          "Run steps **1–2** to build `DevReaders` + `lab-reader` with `ReadOnlyAccess`.",
+          "Run step **3** and confirm `lab-reader` appears inside `Users[]` and `ReadOnlyAccess` appears inside `AttachedPolicies[]`.",
+          "Run step **4** in **exact reverse order** — AWS blocks deleting a group or user that still has members or attached policies!",
+          "Verify cleanup with `aws iam list-users` and `aws iam list-groups` — neither `lab-reader` nor `DevReaders` should remain."
+        ]
+      },
+      {
+        "question": "When should I use an IAM User vs. an IAM Role (real production examples)?",
+        "answer": "**Rule of thumb:** Humans (especially temporary lab logins) → **IAM Identity Center / IAM User with MFA**. **Anything that runs code** (EC2, Lambda, ECS, GitHub Actions) → **IAM Role** (short-lived auto-rotating credentials via STS — zero secrets stored in code or `.env` files).",
+        "example": "A Next.js deploy pipeline in GitHub Actions pushing to S3/ECR should **assume an IAM Role via OIDC**, never store `AWS_ACCESS_KEY_ID` + `AWS_SECRET_ACCESS_KEY` as static repo secrets.",
+        "lang": "json",
+        "code": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"AllowLambdaToReadOneBucket\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\"s3:GetObject\"],\n      \"Resource\": \"arn:aws:s3:::my-app-uploads-prod/*\"\n    }\n  ]\n}",
+        "steps": [
+          "Attach the policy above to an **IAM Role** (not a static user key) so Lambda only gets `s3:GetObject` on **one bucket**.",
+          "If a developer leaves the company, remove them from their IAM Group / SSO instead of rotating shared keys embedded in 10 servers.",
+          "Note: In AWS Identity Center (recommended for multi-account orgs), even humans get temporary Role sessions instead of long-term IAM Users!"
+        ]
+      }
+    ]
+  },
+  {
     "id": "leetcode-day-2",
     "track": "leetcode",
     "day": 2,
