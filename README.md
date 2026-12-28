@@ -16,7 +16,7 @@
 | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- | :--- |
 | AWS Master Engineer | `☁️ [AWS]` | 8:00 AM daily | Day 2 | Phase 1: Foundations | 0 | 0 | 2026-12-28 | Dec 29, 8:00 AM |
 | React + Next.js | `⚛️ [REACT-NEXT]` | 9:00 AM daily | Day 2 | Phase 1: Modern React & TS | 0 | 0 | 2026-12-28 | Dec 29, 9:00 AM |
-| Coveo | `🔎 [COVEO]` | 1:00 PM daily | Day 1 | Phase 1: Platform Foundations | 0 | 0 | 2026-12-27 | Dec 28, 1:00 PM |
+| Coveo | `🔎 [COVEO]` | 1:00 PM daily | Day 2 | Phase 1: Platform Foundations | 0 | 0 | 2026-12-28 | Dec 29, 1:00 PM |
 | LeetCode (TypeScript) | `🧠 [LEETCODE]` | 7:00 PM daily | Day 2 | Phase 1: Arrays & Hashing | 0 | 0 | 2026-12-27 | Dec 28, 7:00 PM |
 
 ---
@@ -83,6 +83,7 @@ flowchart LR
 
 | Date (IST) | Track | Day | Topic / Problem | Status | Micro-Project | Quick Check | Key Takeaway / Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 2026-12-28 | `🔎 [COVEO]` | Day 2 | Organizations, Sources, Fields & Mappings | 🆕 Delivered | Source schema + Field API Q&A | Pending | Lowercase field rules, immutable types & multi-value facets |
 | 2026-12-28 | `⚛️ [REACT-NEXT]` | Day 2 | Component Composition & Typed Props | 🆕 Delivered | `AsyncBanner` + `Card` refactor | Pending | `children` slots, discriminated unions & `ComponentProps` |
 | 2026-12-28 | `☁️ [AWS]` | Day 2 | Root Account Lockdown & IAM Fundamentals | 🆕 Delivered | Root MFA + `daily-admin` + CLI Q&A | Pending | IAM is global & Always Free; Users vs Groups vs Roles |
 | 2026-12-27 | `🧠 [LEETCODE]` | Day 2 | Valid Anagram (LC #242) — Arrays & Hashing (Easy) | 🆕 Delivered | Unicode `Map` early-exit rewrite | Pending | Single `Int32Array(26)` balance counter in O(n)/O(1) |
