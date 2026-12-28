@@ -350,6 +350,83 @@
   <script id="lessons-data" type="application/json">
 [
   {
+    "id": "coveo-day-2",
+    "track": "coveo",
+    "day": 2,
+    "phase": "Phase 1 · Platform Foundations",
+    "date": "2026-12-28",
+    "readTime": "5 min",
+    "level": "Beginner",
+    "cost": "",
+    "title": "Organizations, Sources, Fields & Mappings",
+    "subtitle": "How raw Docs, CMS, and API records become clean, facetable Coveo index fields.",
+    "nextUp": "Tomorrow (1:00 PM IST): Day 3 — Search Hubs & Query Pipelines",
+    "sections": [
+      {
+        "heading": "Yesterday's Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Why move `@objecttype==Case` from `q` to `cq`?** (1) Coveo **caches `cq`** heavily for faster repeat queries, and (2) it keeps **`q` analytics & ML Query Suggestions clean** so raw filter syntax never pollutes user search terms."
+      },
+      {
+        "heading": "Why This Matters",
+        "type": "markdown",
+        "body": "Picture an international airport's baggage system. **Sources** are the check-in counters (Docs, Salesforce, CMS, Push API). **Mappings** are the tag printers that pull labels (`category`, `tags`, `updated_at`) off every bag. **Fields** are the standardized bins inside the **Organization**'s unified index.\n\nIf you design fields lazily, facets break, sorting fails, and dates parse wrong — and fixing a field type later forces a full delete-and-rebuild."
+      },
+      {
+        "heading": "Core Concepts",
+        "type": "markdown",
+        "body": "- **Hierarchy:** **Organization** (isolated tenant & index) → **Sources** (content ingestion pipes) → **Mappings** (rules binding `%[source_metadata]` → index field) → **Fields** (org-wide typed containers shared across sources).\n- **Strict Field Rules:** Names must match `^[a-z][a-z0-9_]{0,254}$` (lowercase, digits, `_`). Types (`String`, `Long 32`, `Long 64`, `Double`, `Date`) **cannot be changed after creation**.\n- **Single vs. Multi-Value Facet:** Use **Facet** for one value per item (`status: \"Published\"`). Use **Multi-value facet** for arrays/semicolon-separated values (`tags: \"sso;billing\"`).\n- **Prefix custom fields:** Because fields are **org-wide**, prefix custom ones (e.g., `hc_product`, `shop_brand`) so two sources don't collide with incompatible meanings.\n- **Classic gotcha:** Forgetting **Multi-value facet** on an array field makes your facet UI show `\"auth;billing\"` as **one** giant option instead of two clean checkboxes (`auth` and `billing`)."
+      },
+      {
+        "heading": "Mini Snippet — Mapping Flow & JSON",
+        "type": "code",
+        "lang": "json",
+        "body": "// Incoming raw item from a REST/Push source:\n{\n  \"title\": \"Enable SAML SSO\",\n  \"meta_product\": \"Identity\",\n  \"meta_tags\": [\"sso\", \"security\", \"enterprise\"]\n}\n\n// Source Mapping rules -> Coveo org-wide Fields:\n//   hc_product  <-  %[meta_product]   (String · Facet)\n//   hc_tags     <-  %[meta_tags]      (String · Multi-value facet)"
+      },
+      {
+        "heading": "Micro-Project — Design a Source Schema (5–10 Min)",
+        "type": "markdown",
+        "body": "No paid Coveo license needed — model a tiny Help Center schema in JSON/TypeScript:\n\n1. Pick 5 raw attributes from a blog/docs page: `title`, `category`, `tags[]`, `publishedAt`, `viewCount`.\n2. Map each to a **valid Coveo field name** (lowercase + `_`, custom prefix like `hc_`), choose its **immutable type** (`String`, `Date`, `Long 32`), and flag **Facet** vs **Multi-value facet** vs **Sort**.\n3. Double-check every field name against `/^[a-z][a-z0-9_]{0,254}$/` in Node/browser console.\n4. Add a `mapping` rule object showing `%[sourceKey]` → `hc_fieldName`.\n\n**Verification:** Zero uppercase letters or hyphens in field names, `hc_tags` is marked **Multi-value facet**, and `hc_view_count` is `Long 32` (not `String` — so sorting `10 > 2` works!)."
+      },
+      {
+        "heading": "Quick Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Scenario:** You indexed `price` as a `String` field by mistake, and now sorting ascending puts `\"100\"` *before* `\"20\"`. Can you edit the field type from `String` to `Double` in place? What's the real fix?\n\nReply in chat with your answer, `\"done\"`, or a doubt."
+      }
+    ],
+    "qa": [
+      {
+        "question": "Walk me through creating fields, configuring mappings, and verifying data in Coveo step-by-step (Admin Console & Field API).",
+        "answer": "Whether you use a Coveo trial org or automate schemas in CI/CD, the exact lifecycle is always: **Create Field → Map in Source → Rebuild/Push → Verify in Content Browser**. You can also validate your schema locally in TypeScript first!",
+        "example": "Batch-creating `hc_product` (single facet) and `hc_tags` (multi-value facet) using Coveo's Field API pattern (server-side / CI only — never from React!):",
+        "lang": "json",
+        "code": "// POST https://platform.cloud.coveo.com/rest/organizations/<ORG_ID>/indexes/fields/batch/create\n// Header: Authorization: Bearer <API_KEY_WITH_FIELDS_EDIT>\n[\n  {\n    \"name\": \"hc_product\",\n    \"description\": \"Product line for Help Center articles\",\n    \"type\": \"STRING\",\n    \"includeInQuery\": true,\n    \"includeInResults\": true,\n    \"facet\": true,\n    \"multiValueFacet\": false,\n    \"freeTextSearchable\": false\n  },\n  {\n    \"name\": \"hc_tags\",\n    \"description\": \"Article topic tags (multi-value)\",\n    \"type\": \"STRING\",\n    \"includeInQuery\": true,\n    \"includeInResults\": true,\n    \"facet\": false,\n    \"multiValueFacet\": true,\n    \"freeTextSearchable\": false\n  }\n]",
+        "steps": [
+          "Open **Coveo Admin Console → Content → Fields** (or use the Field API batch endpoint above with `Organization > Edit` + `Fields > Edit` privileges).",
+          "Choose the field **name** (lowercase + `_`, prefixed like `hc_`) and **immutable type** (`STRING`, `LONG`, `LONG_64`, `DOUBLE`, `DATE`).",
+          "Enable `facet: true` for single values OR `multiValueFacet: true` for arrays/semicolon-separated values; turn on `includeInResults: true` if your React UI reads `result.raw.hc_product`.",
+          "Go to **Content → Sources → [Your Source] → Mappings → Edit** and map `hc_product` → `%[meta_product]` and `hc_tags` → `%[meta_tags]`.",
+          "Click **Save and Rebuild Source** — mappings only run during indexing, so existing items won't get the new field until re-indexed!",
+          "Open **Content → Content Browser**, double-click one indexed item → **Properties** tab, and confirm `hc_product` and `hc_tags` hold clean values."
+        ]
+      },
+      {
+        "question": "My facet shows `\"sso;billing\"` as one combined checkbox (or my field is empty in `result.raw`). How do I debug it?",
+        "answer": "This is the #1 beginner Coveo issue! Almost always it's one of three things: missing `multiValueFacet`, a typo in the `%[metadata]` mapping key, or forgetting to rebuild the source after editing mappings.",
+        "example": "A REST API source returns `{ \"tags\": [\"sso\", \"billing\"] }`, Coveo joins array values with `;` internally, and a single-value `facet` treats `\"sso;billing\"` as one literal label.",
+        "lang": "ts",
+        "code": "// Quick local validator before pushing/mapping a Coveo field schema\nconst COVEO_FIELD_RE = /^[a-z][a-z0-9_]{0,254}$/;\n\nfunction validateFieldName(name: string): string {\n  if (!COVEO_FIELD_RE.test(name)) {\n    throw new Error(`Invalid Coveo field \"${name}\": use lowercase, digits, and _ only`);\n  }\n  return name;\n}\n\n// In React/Headless, verify you requested the field in fieldsToInclude if missing from result.raw!\n// fieldsToInclude: [\"hc_product\", \"hc_tags\"]",
+        "steps": [
+          "Check **Content Browser → Properties**: if the field shows `sso;billing` under a single-value field, toggle **Multi-value facet** ON and rebuild the source.",
+          "If the field is completely missing in **Content Browser**, inspect the item's raw metadata key names — `%[topic]` fails silently if the source actually sends `tfbarticletopic`.",
+          "If the field **exists** in Content Browser yet `result.raw.hc_product` is `undefined` in React/Next.js, verify `includeInResults` is enabled AND pass it in Headless `fieldsToInclude`."
+        ]
+      }
+    ]
+  },
+  {
     "id": "react-day-2",
     "track": "react",
     "day": 2,
