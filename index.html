@@ -350,6 +350,90 @@
   <script id="lessons-data" type="application/json">
 [
   {
+    "id": "leetcode-day-4",
+    "track": "leetcode",
+    "day": 4,
+    "phase": "Phase 1 · Arrays & Hashing",
+    "date": "2026-12-29",
+    "readTime": "5 min",
+    "level": "Medium",
+    "cost": "",
+    "title": "Top K Frequent Elements (LC #347)",
+    "subtitle": "Frequencies are bounded by `n` — flip them into bucket indices for pure O(n) time.",
+    "nextUp": "Tomorrow (7:00 PM IST): Day 5 — Product of Array Except Self (Prefix/Suffix, Medium)",
+    "sections": [
+      {
+        "heading": "Yesterday's Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Group Anagrams twist:** Sort each inner bucket with `g.sort()`, then sort outer groups with `b.length - a.length || a[0].localeCompare(b[0])`."
+      },
+      {
+        "heading": "The Problem",
+        "type": "markdown",
+        "body": "Given an integer array `nums` and an integer `k`, return the **`k` most frequent elements** in any order.\n\n- **Example:** `nums = [1, 1, 1, 2, 2, 3]`, `k = 2` → `[1, 2]`\n- **Constraints:** `1 <= nums.length <= 10⁵`, `1 <= k <= # of unique elements` (answer is guaranteed unique).\n- **Follow-up goal:** Beat `O(n log n)` sorting!"
+      },
+      {
+        "heading": "Pattern Trigger — The Aha!",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Brute / quick approach:** Count frequencies, sort `[value, count]` pairs → `O(n log n)`.\n\n**Interview cue:** Whenever values are **bounded** (`0 <= count <= n`), think **Bucket Sort**!\n\nAn element can appear at most `n` times. Create `buckets[freq]` holding every number with that exact count, then walk backward from `n` to `1` and stop as soon as you collect `k` elements — **linear `O(n)` time** with zero heap boilerplate in TypeScript!"
+      },
+      {
+        "heading": "Dry-Run Walkthrough",
+        "type": "markdown",
+        "body": "Input: `nums = [1, 1, 1, 2, 2, 3]`, `k = 2`\n\n1. `freq` map: `{ 1 → 3, 2 → 2, 3 → 1 }`.\n2. `buckets` (index = count): `buckets[1] = [3]`, `buckets[2] = [2]`, `buckets[3] = [1]`.\n3. Scan backward: `i = 3` → push `1`; `i = 2` → push `2`. `result.length === k` (2) → return `[1, 2]`!"
+      },
+      {
+        "heading": "Clean TypeScript Solution",
+        "type": "code",
+        "lang": "ts",
+        "body": "function topKFrequent(nums: number[], k: number): number[] {\n  const freq = new Map<number, number>();\n  for (const num of nums) {\n    freq.set(num, (freq.get(num) ?? 0) + 1);\n  }\n\n  // index = frequency (0..nums.length), value = numbers with that frequency\n  const buckets: number[][] = Array.from({ length: nums.length + 1 }, () => []);\n  for (const [num, count] of freq.entries()) {\n    buckets[count].push(num);\n  }\n\n  const result: number[] = [];\n  for (let count = buckets.length - 1; count >= 1 && result.length < k; count--) {\n    for (const num of buckets[count]) {\n      result.push(num);\n      if (result.length === k) return result;\n    }\n  }\n\n  return result;\n}"
+      },
+      {
+        "heading": "Complexity",
+        "type": "markdown",
+        "body": "- **Time:** `O(n)` — count once, bucket each unique element once, scan `n` buckets once.\n- **Space:** `O(n)` — frequency map + `n + 1` bucket slots."
+      },
+      {
+        "heading": "Pitfalls & Edge Cases",
+        "type": "markdown",
+        "body": "- **The `Array.fill([])` trap:** Writing `new Array(n + 1).fill([])` puts the **exact same array reference** in every bucket! Always use `Array.from({ length: n + 1 }, () => [])`.\n- **Breaking mid-bucket:** Check `if (result.length === k) return result` *inside* the inner loop so you never overshoot `k` when multiple numbers share the same count.\n- **Negative numbers:** Because `freq` is a `Map<number, number>` and bucket index is the *count* (always `>= 1`), negative values like `-5` work with zero issues."
+      },
+      {
+        "heading": "5-Min Micro-Practice",
+        "type": "callout",
+        "tone": "success",
+        "body": "**Twist:** If `nums` is `[4, 4, 4, 4]` and `k = 1`, what is the maximum bucket index used — and why must `buckets.length` be **`nums.length + 1`** instead of `nums.length`?\n\nReply in chat with your answer, `\"done\"`, or a doubt."
+      }
+    ],
+    "qa": [
+      {
+        "question": "Why does `new Array(n + 1).fill([])` completely break Bucket Sort in JS/TS?",
+        "answer": "`fill([])` evaluates `[]` **once** and copies that same object reference into every slot! Pushing `1` into `buckets[3]` secretly pushes `1` into `buckets[0]`, `buckets[1]`, `buckets[2]`, ... all at once.",
+        "example": "A 3-line console check proving the reference bug:",
+        "lang": "ts",
+        "code": "// ❌ Shared reference bug:\nconst bad: number[][] = new Array(4).fill([]);\nbad[3].push(99);\nconsole.log(bad); // [[99], [99], [99], [99]]  OOPS!\n\n// ✅ Fresh array per bucket:\nconst good: number[][] = Array.from({ length: 4 }, () => []);\ngood[3].push(99);\nconsole.log(good); // [[], [], [], [99]]  SAFE!",
+        "steps": [
+          "Use `Array.from({ length: size }, () => [])` whenever initializing a 2D array or adjacency list in JS/TS.",
+          "Remember `Array.fill(primitive)` is safe for numbers/booleans, never for arrays or objects."
+        ]
+      },
+      {
+        "question": "Compare Bucket Sort vs. Entry Sort vs. Min-Heap — which should I mention in an interview?",
+        "answer": "Always name the **tradeoff**! Bucket Sort gives `O(n)` time when all data fits in memory, while a **Min-Heap of size `k`** takes `O(n log k)` time and only `O(u + k)` space (great when `k << n` or reading a stream where `n` is huge).",
+        "example": "Quick decision cheat sheet + 4-line Entry Sort baseline (often fastest to write first):",
+        "lang": "ts",
+        "code": "// Baseline O(n log n) — fine as a first working pass before optimizing\nfunction topKFrequentSort(nums: number[], k: number): number[] {\n  const freq = new Map<number, number>();\n  for (const n of nums) freq.set(n, (freq.get(n) ?? 0) + 1);\n\n  return Array.from(freq.entries())\n    .sort((a, b) => b[1] - a[1])\n    .slice(0, k)\n    .map(([num]) => num);\n}\n\n// Tradeoffs:\n// • Sort entries: O(n log n) time · shortest code\n// • Min-Heap:     O(n log k) time · best when k is tiny\n// • Bucket Sort:  O(n) time       · optimal overall for LC #347!",
+        "steps": [
+          "State the `O(n log n)` sort baseline in 10 seconds to show clarity.",
+          "Point out that frequencies are bounded by `n`, unlocking **`O(n)` Bucket Sort**.",
+          "Mention Min-Heap (`O(n log k)`) for huge `n` / tiny `k` streaming follow-ups."
+        ]
+      }
+    ]
+  },
+  {
     "id": "coveo-day-3",
     "track": "coveo",
     "day": 3,
