@@ -16,7 +16,7 @@
 | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- | :--- |
 | AWS Master Engineer | `☁️ [AWS]` | 8:00 AM daily | Day 3 | Phase 1: Foundations | 0 | 0 | 2026-12-29 | Dec 30, 8:00 AM |
 | React + Next.js | `⚛️ [REACT-NEXT]` | 9:00 AM daily | Day 3 | Phase 1: Modern React & TS | 0 | 0 | 2026-12-29 | Dec 30, 9:00 AM |
-| Coveo | `🔎 [COVEO]` | 1:00 PM daily | Day 2 | Phase 1: Platform Foundations | 0 | 0 | 2026-12-28 | Dec 29, 1:00 PM |
+| Coveo | `🔎 [COVEO]` | 1:00 PM daily | Day 3 | Phase 1: Platform Foundations | 0 | 0 | 2026-12-29 | Dec 30, 1:00 PM |
 | LeetCode (TypeScript) | `🧠 [LEETCODE]` | 7:00 PM daily | Day 3 | Phase 1: Arrays & Hashing | 0 | 0 | 2026-12-28 | Dec 29, 7:00 PM |
 
 ---
@@ -83,6 +83,7 @@ flowchart LR
 
 | Date (IST) | Track | Day | Topic / Problem | Status | Micro-Project | Quick Check | Key Takeaway / Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 2026-12-29 | `🔎 [COVEO]` | Day 3 | Search Hubs & Query Pipelines | 🆕 Delivered | TS pipeline router + token Q&A | Pending | Enforce `searchHub` in token; evaluated oldest-to-newest |
 | 2026-12-29 | `⚛️ [REACT-NEXT]` | Day 3 | TypeScript Generics in React Components | 🆕 Delivered | Type-safe `Select` + `DataTable` Q&A | Pending | `<T extends { id }>`, `keyof T`, & `.tsx` `<T,>` gotcha |
 | 2026-12-29 | `☁️ [AWS]` | Day 3 | Reading & Writing IAM JSON Policies | 🆕 Delivered | `lab-s3-docs-readonly` + CLI simulate Q&A | Pending | Explicit Deny > Allow > Implicit Deny; bucket vs `/*` ARN |
 | 2026-12-28 | `🧠 [LEETCODE]` | Day 3 | Group Anagrams (LC #49) — Arrays & Hashing (Medium) | 🆕 Delivered | Sort-by-size & alpha twist | Pending | Delimiter-safe 26-count signature in O(n · k) |
