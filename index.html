@@ -350,6 +350,87 @@
   <script id="lessons-data" type="application/json">
 [
   {
+    "id": "aws-day-3",
+    "track": "aws",
+    "day": 3,
+    "phase": "Phase 1 · Foundations",
+    "date": "2026-12-29",
+    "readTime": "5 min",
+    "level": "Beginner",
+    "cost": "$0 Free Tier",
+    "title": "Reading & Writing IAM JSON Policies",
+    "subtitle": "Master Effect, Action, Resource, and Condition — plus why Explicit Deny always wins.",
+    "nextUp": "Tomorrow (8:00 AM IST): Day 4 — IAM Roles, STS AssumeRole & Temporary Credentials",
+    "sections": [
+      {
+        "heading": "Yesterday's Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Billing Access Denied with `AdministratorAccess`:** AWS blocks IAM users from Billing pages by default. **Root** must open **Account → IAM user and role access to Billing information → Edit → Activate IAM access**."
+      },
+      {
+        "heading": "Why This Matters",
+        "type": "markdown",
+        "body": "Every single AWS API call — clicking a button, running `aws s3 ls`, or a Lambda reading DynamoDB — passes through the **IAM Policy Evaluator**. Reading IAM JSON fluently is the single highest-ROI skill for debugging `AccessDenied` errors and locking down production."
+      },
+      {
+        "heading": "Core Concepts",
+        "type": "markdown",
+        "body": "- **Evaluation Golden Rule:** **(1) Explicit Deny** always wins → **(2) Explicit Allow** permits the call → **(3) Default Implicit Deny** blocks everything else.\n- **5 Key Fields (`Statement[]`):** `Sid` (human label), `Effect` (`Allow`/`Deny`), `Action` (`service:ApiCall`), `Resource` (exact **ARN**), and optional `Condition` (e.g., require MFA or specific Region).\n- **Wildcards & Least Privilege:** `s3:*` on `*` is lazy and risky. Scope both **Action** (`s3:GetObject`) and **Resource** (`arn:aws:s3:::my-docs/*`).\n- **`Condition` Superpower:** Block dangerous actions unless `\"aws:MultiFactorAuthPresent\": \"true\"` or `\"aws:RequestedRegion\": \"ap-south-1\"`.\n- **Classic beginner gotcha:** Mixing up **bucket ARNs** (`arn:aws:s3:::my-bucket` for `s3:ListBucket`) and **object ARNs** (`arn:aws:s3:::my-bucket/*` for `s3:GetObject`/`PutObject`). Wrong ARN = instant `AccessDenied`!"
+      },
+      {
+        "heading": "Cheat Sheet — IAM Policy Anatomy",
+        "type": "code",
+        "lang": "json",
+        "body": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"ListOneBucket\",\n      \"Effect\": \"Allow\",\n      \"Action\": \"s3:ListBucket\",\n      \"Resource\": \"arn:aws:s3:::my-learning-docs\"\n    },\n    {\n      \"Sid\": \"ReadObjectsOnlyInMumbai\",\n      \"Effect\": \"Allow\",\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::my-learning-docs/*\",\n      \"Condition\": {\n        \"StringEquals\": { \"aws:RequestedRegion\": \"ap-south-1\" }\n      }\n    }\n  ]\n}"
+      },
+      {
+        "heading": "Micro-Project — Write & Test a Policy (5–10 Min)",
+        "type": "markdown",
+        "body": "No S3 bucket is created today — we're writing and **simulating** a policy for **$0**:\n\n1. Open **IAM → Policies → Create policy → JSON** tab.\n2. Paste the cheat-sheet JSON above (keep `\"Version\": \"2012-10-17\"` — never change it to today's date!).\n3. Click **Next**, name it `lab-s3-docs-readonly`, and click **Create policy**.\n4. Click the policy → check the **Permissions** tab summary to confirm **no warnings** and only **S3 Read** actions show up.\n5. Try adding a `Deny` statement for `s3:DeleteObject` using the visual editor, inspect the JSON diff, and cancel without saving.\n\n**Verification:** `lab-s3-docs-readonly` shows **Limited: List, Read** (zero Write/Permissions management) in the IAM Policies table."
+      },
+      {
+        "heading": "Cleanup ($0 Safety)",
+        "type": "callout",
+        "tone": "success",
+        "body": "IAM policies are **$0 Always Free**, but keep your account tidy: in **IAM → Policies**, select `lab-s3-docs-readonly` → **Actions → Delete** (confirm). No buckets or billable resources were created today."
+      },
+      {
+        "heading": "Quick Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Scenario:** A developer is in **Group A** (`Allow s3:*` on `*`) and **Group B** (`Deny s3:DeleteObject` on `arn:aws:s3:::prod-backups/*`). Can they delete a file in `prod-backups`? What about in `dev-scratch`?\n\nReply in chat with your answer, `\"done\"`, or a doubt."
+      }
+    ],
+    "qa": [
+      {
+        "question": "Walk me through creating, simulating, and deleting an IAM JSON policy with AWS CLI (step-by-step, $0).",
+        "answer": "You don't even need a real S3 bucket or IAM user to test policies! `aws iam simulate-custom-policy` evaluates any JSON policy directly against AWS's real policy engine for **$0**.",
+        "example": "Testing whether `lab-s3-docs-readonly` allows `s3:GetObject` while implicitly denying `s3:DeleteObject`:",
+        "lang": "bash",
+        "code": "# 1. Write the policy JSON locally\ncat <<'EOF' > /tmp/docs-policy.json\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    { \"Effect\": \"Allow\", \"Action\": \"s3:ListBucket\", \"Resource\": \"arn:aws:s3:::my-learning-docs\" },\n    { \"Effect\": \"Allow\", \"Action\": \"s3:GetObject\",  \"Resource\": \"arn:aws:s3:::my-learning-docs/*\" }\n  ]\n}\nEOF\n\n# 2. Simulate permissions ($0 — creates nothing!)\naws iam simulate-custom-policy \\\n  --policy-input-list file:///tmp/docs-policy.json \\\n  --action-names s3:GetObject s3:DeleteObject \\\n  --resource-arns arn:aws:s3:::my-learning-docs/guide.pdf \\\n  --query \"EvaluationResults[].{Action:EvalActionName,Decision:EvalDecision}\" \\\n  --output table\n\n# 3. Create (optional) & capture ARN, then verify & delete\nPOLICY_ARN=$(aws iam create-policy \\\n  --policy-name lab-s3-docs-readonly \\\n  --policy-document file:///tmp/docs-policy.json \\\n  --query \"Policy.Arn\" --output text)\naws iam get-policy --policy-arn \"$POLICY_ARN\"\n\n# 4. CLEANUP ($0 tidy hygiene)\naws iam delete-policy --policy-arn \"$POLICY_ARN\"\nrm -f /tmp/docs-policy.json",
+        "steps": [
+          "Save the JSON to `/tmp/docs-policy.json` (step 1) — double-check `\"Version\": \"2012-10-17\"`.",
+          "Run step 2 (`simulate-custom-policy`) — confirm `s3:GetObject` prints **`allowed`** and `s3:DeleteObject` prints **`implicitDeny`**.",
+          "If testing lifecycle management, run step 3 to create the customer-managed policy and print its ARN.",
+          "Run step 4 to delete both the IAM policy and the local `/tmp/docs-policy.json` file (verify with `aws iam list-policies --scope Local`)."
+        ]
+      },
+      {
+        "question": "Why does `s3:ListBucket` fail when I put `/*` at the end of the ARN (and `s3:GetObject` fail without `/*`)?",
+        "answer": "Because **listing** acts on the **bucket container itself**, while **reading/writing/deleting** acts on the **objects inside it**! They require two different ARN shapes.",
+        "example": "Putting both actions into a single statement with `arn:aws:s3:::my-bucket/*` lets users read known filenames but breaks `aws s3 ls` with `AccessDenied`.",
+        "lang": "json",
+        "code": "// ❌ Broken — ListBucket needs bucket ARN, GetObject needs /*\n{ \"Effect\": \"Allow\", \"Action\": [\"s3:ListBucket\", \"s3:GetObject\"], \"Resource\": \"arn:aws:s3:::my-bucket/*\" }\n\n// ✅ Working — list BOTH ARNs or split into two Statements\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    { \"Effect\": \"Allow\", \"Action\": \"s3:ListBucket\", \"Resource\": \"arn:aws:s3:::my-bucket\" },\n    { \"Effect\": \"Allow\", \"Action\": \"s3:GetObject\",  \"Resource\": \"arn:aws:s3:::my-bucket/*\" }\n  ]\n}",
+        "steps": [
+          "Ask: *does this action touch the bucket itself (`ListBucket`, `GetBucketLocation`) or a file inside it (`GetObject`, `PutObject`, `DeleteObject`)?*",
+          "Bucket-level → `arn:aws:s3:::bucket-name` (no `/*`).",
+          "Object-level → `arn:aws:s3:::bucket-name/*` (or narrow even further to a prefix like `/uploads/*`)."
+        ]
+      }
+    ]
+  },
+  {
     "id": "leetcode-day-3",
     "track": "leetcode",
     "day": 3,
