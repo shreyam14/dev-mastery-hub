@@ -350,6 +350,80 @@
   <script id="lessons-data" type="application/json">
 [
   {
+    "id": "react-day-3",
+    "track": "react",
+    "day": 3,
+    "phase": "Phase 1 · Modern React & TS Foundations",
+    "date": "2026-12-29",
+    "readTime": "5 min",
+    "level": "Intermediate",
+    "cost": "",
+    "title": "TypeScript Generics in React Components",
+    "subtitle": "Build reusable lists, tables, and selects that stay 100% type-safe without a single `any`.",
+    "nextUp": "Tomorrow (9:00 AM IST): Day 4 — `useState` vs `useReducer` & Immutability",
+    "sections": [
+      {
+        "heading": "Yesterday's Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Spread order in `PrimaryButton`:** Putting `{...rest}` *after* `type=\"button\"` lets callers override it to `\"submit\"` (accidentally submitting parent forms). Putting `type=\"button\"` *after* `{...rest}` locks it at runtime, and `Omit<ComponentProps<\"button\">, \"type\">` blocks invalid calls at compile time too."
+      },
+      {
+        "heading": "Why This Matters",
+        "type": "markdown",
+        "body": "Without generics, building a reusable `<Select>` or `<DataTable>` forces a bad choice: **duplicate it** for `User`, `Product`, and `Order`, or slap `any[]` on it and lose autocomplete.\n\n**Generics (`<T>`)** turn your component into a smart blueprint — pass `users` in, and TypeScript **automatically infers** that `onSelect` receives a `User` and column keys must match `keyof User`."
+      },
+      {
+        "heading": "Core Concepts",
+        "type": "markdown",
+        "body": "- **Constrain with `extends`:** `<T extends { id: string | number }>` guarantees `item.id` exists so React always has a stable `key`.\n- **Lock keys with `keyof T`:** Typing `labelKey: keyof T` catches typos like `\"usreName\"` right in your editor instead of rendering blank UI.\n- **Let callers skip `<T>`:** When `items: readonly T[]` is passed, TS infers `T` automatically — callers just write `<Select items={users} onSelect={(u) => ...} />`.\n- **Classic `.tsx` gotcha:** Writing `const Select = <T>(props: ...) => ...` inside a **`.tsx`** file causes a **syntax error** because TypeScript parses `<T>` as an opening JSX tag! Fix it with a trailing comma (`<T,>`) or a normal `function Select<T>(...)` declaration."
+      },
+      {
+        "heading": "Mini Code Snippet",
+        "type": "code",
+        "lang": "tsx",
+        "body": "type SelectProps<T extends { id: string }> = {\n  items: readonly T[];\n  labelKey: keyof T;\n  onSelect: (item: T) => void;\n};\n\nexport function Select<T extends { id: string }>({\n  items,\n  labelKey,\n  onSelect,\n}: SelectProps<T>) {\n  return (\n    <select\n      onChange={(e) => {\n        const match = items.find((i) => i.id === e.target.value);\n        if (match) onSelect(match);\n      }}\n    >\n      {items.map((item) => (\n        <option key={item.id} value={item.id}>\n          {String(item[labelKey])}\n        </option>\n      ))}\n    </select>\n  );\n}"
+      },
+      {
+        "heading": "Micro-Project — Type-Safe DataList (5–10 Min)",
+        "type": "markdown",
+        "body": "1. Paste `Select` above into your React/Next.js sandbox.\n2. Define `type Repo = { id: string; name: string; stars: number }` and render `<Select items={repos} labelKey=\"name\" onSelect={(r) => console.log(r.stars)} />`.\n3. Confirm hovering `r` shows **`Repo`** (inferred automatically with zero `<Repo>` annotation!).\n4. Change `labelKey=\"name\"` to `labelKey=\"title\"` — verify TypeScript flags it red immediately.\n\n**Verification:** Valid fields autocomplete cleanly, `r.stars` is typed as `number`, and typos fail before you even save."
+      },
+      {
+        "heading": "Quick Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**TSX Syntax Trap:** Why does `export const Picker = <T>(props: { items: T[] }) => null;` fail to compile in a `.tsx` file? Name **2 clean fixes**.\n\nReply in chat with your answer, `\"done\"`, or a doubt."
+      }
+    ],
+    "qa": [
+      {
+        "question": "Show a real production generic `<DataTable<T>>` with optional custom cell renderers (step-by-step build).",
+        "answer": "In real SaaS/Next.js dashboards, some columns render raw fields (`user.email`) while others need badges or action buttons (`render: (row) => <Badge>...</Badge>`). Combining `keyof T` with an optional `render` callback handles both with full type safety!",
+        "example": "Rendering a `User[]` table where `email` uses plain text and `role` renders a styled badge — all strongly typed:",
+        "lang": "tsx",
+        "code": "import type { ReactNode } from \"react\";\n\ntype Column<T> = {\n  key: keyof T;\n  header: string;\n  render?: (row: T) => ReactNode;\n};\n\ntype DataTableProps<T extends { id: string }> = {\n  rows: readonly T[];\n  columns: readonly Column<T>[];\n};\n\nexport function DataTable<T extends { id: string }>({\n  rows,\n  columns,\n}: DataTableProps<T>) {\n  return (\n    <table>\n      <thead>\n        <tr>{columns.map((c) => <th key={String(c.key)}>{c.header}</th>)}</tr>\n      </thead>\n      <tbody>\n        {rows.map((row) => (\n          <tr key={row.id}>\n            {columns.map((c) => (\n              <td key={String(c.key)}>\n                {c.render ? c.render(row) : String(row[c.key])}\n              </td>\n            ))}\n          </tr>\n        ))}\n      </tbody>\n    </table>\n  );\n}",
+        "steps": [
+          "Define `Column<T>` with `key: keyof T`, `header: string`, and optional `render?: (row: T) => ReactNode`.",
+          "Constrain `T extends { id: string }` on `DataTableProps<T>` so React row keys are guaranteed unique and typed.",
+          "Pass `rows={users}` and `columns={[{ key: \"email\", header: \"Email\" }, { key: \"role\", header: \"Role\", render: (u) => <strong>{u.role}</strong> }]}`.",
+          "Verify `u` inside `render` is inferred as `User` with zero casts!"
+        ]
+      },
+      {
+        "question": "What are all the safe ways to write generic arrow functions in `.tsx` files without syntax errors?",
+        "answer": "In `.tsx`, `<T>` is ambiguous with JSX tags. You have three idiomatic fixes — pick `function` declarations when exporting components (they also read cleanest in stack traces and Next.js).",
+        "example": "Comparing the 3 valid syntaxes side by side:",
+        "lang": "tsx",
+        "code": "// 1. Preferred: standard function declaration (no ambiguity)\nexport function Picker<T>(props: { items: T[] }) {\n  return <div>{props.items.length}</div>;\n}\n\n// 2. Trailing comma for arrow functions\nexport const PickerArrow = <T,>(props: { items: T[] }) => (\n  <div>{props.items.length}</div>\n);\n\n// 3. Explicit constraint (also works cleanly in .tsx)\nexport const PickerConstrained = <T extends { id: string }>(props: { items: T[] }) => (\n  <div>{props.items.length}</div>\n);",
+        "steps": [
+          "Default to `export function Name<T>(...)` for React components.",
+          "If using an arrow function without a constraint, add the trailing comma `<T,>` so the TSX parser treats it as a type parameter."
+        ]
+      }
+    ]
+  },
+  {
     "id": "aws-day-3",
     "track": "aws",
     "day": 3,
