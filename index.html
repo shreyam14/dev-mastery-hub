@@ -350,6 +350,87 @@
   <script id="lessons-data" type="application/json">
 [
   {
+    "id": "aws-day-4",
+    "track": "aws",
+    "day": 4,
+    "phase": "Phase 1 · Foundations",
+    "date": "2026-12-30",
+    "readTime": "5 min",
+    "level": "Beginner",
+    "cost": "$0 Free Tier",
+    "title": "IAM Roles, STS AssumeRole & Temp Credentials",
+    "subtitle": "Stop hardcoding access keys forever — issue short-lived credentials that expire automatically.",
+    "nextUp": "Tomorrow (8:00 AM IST): Day 5 — AWS Shared Responsibility Model & Security Basics",
+    "sections": [
+      {
+        "heading": "Yesterday's Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Explicit Deny scenario:** **No** on `prod-backups` (Group B's explicit `Deny` beats Group A's `Allow`). **Yes** on `dev-scratch` (the deny only matches `prod-backups/*`, so Group A's `Allow s3:*` applies)."
+      },
+      {
+        "heading": "Why This Matters",
+        "type": "markdown",
+        "body": "Long-lived IAM access keys (`AKIA...`) are like cutting copies of your house key — if someone leaks one in Git, it works **forever** until you notice and revoke it.\n\n**IAM Roles + STS (Security Token Service)** work like a **1-hour visitor badge**. EC2, Lambda, GitHub Actions, and engineers *assume* a role and receive temporary credentials (`ASIA...` + `SessionToken`) that expire automatically."
+      },
+      {
+        "heading": "Core Concepts",
+        "type": "markdown",
+        "body": "- **Every Role has 2 policies:** **(1) Trust Policy** (*who* is allowed to call `sts:AssumeRole` — e.g., `lambda.amazonaws.com` or your account) and **(2) Permissions Policy** (*what* the assumed role can do).\n- **`AKIA...` vs `ASIA...`:** Access keys starting with **`AKIA`** are permanent IAM user keys. Keys starting with **`ASIA`** are **temporary STS credentials** and always require a **`SessionToken`**.\n- **Zero secrets in code:** On EC2, ECS, or Lambda, attach an IAM Role directly — the AWS SDK grabs fresh temporary creds from the runtime automatically.\n- **Default session duration:** 1 hour (configurable 15 min – 12 hours max depending on the role).\n- **Classic beginner gotcha:** Debugging `AccessDenied` on `sts:AssumeRole` by loosening the *Permissions Policy* when the actual blocker is the **Trust Policy** (wrong `Principal`!). Also forgetting `AWS_SESSION_TOKEN` when exporting temporary creds in a terminal."
+      },
+      {
+        "heading": "Cheat Sheet — AssumeRole Flow",
+        "type": "code",
+        "lang": "bash",
+        "body": "Caller (You / EC2 / Lambda / GitHub Actions)\n   │  1. Calls sts:AssumeRole(roleArn)\n   ▼\nAWS STS ──► Checks Role TRUST POLICY (\"Is caller allowed to wear this badge?\")\n   │  2. Issues temp creds: ASIA... + Secret + SessionToken (1 hr)\n   ▼\nAWS Service (S3 / DynamoDB) ──► Checks Role PERMISSIONS POLICY\n\n# Cost: IAM Roles & STS AssumeRole are ALWAYS FREE ($0)!"
+      },
+      {
+        "heading": "Micro-Project — Create & Switch Into a Role (5–10 Min)",
+        "type": "markdown",
+        "body": "1. Open **IAM → Roles → Create role**.\n2. Select **AWS account → This account** (allows IAM principals in your account to assume it) → **Next**.\n3. Attach the AWS managed policy **`ReadOnlyAccess`** → **Next**.\n4. Name the role `lab-readonly-role`, inspect the **Trust policy JSON**, and click **Create role**.\n5. Click **lab-readonly-role** → copy its **ARN** (`arn:aws:iam::<ACCOUNT_ID>:role/lab-readonly-role`).\n6. Click your username (top-right) → **Switch role** → paste your Account ID + `lab-readonly-role` → **Switch Role**.\n7. Try browsing S3/EC2 — read works! Try creating something harmless — **AccessDenied** (least privilege!).\n\n**Verification:** Top-right navbar turns colored and displays **`lab-readonly-role`** instead of your IAM username."
+      },
+      {
+        "heading": "Cleanup ($0 Safety)",
+        "type": "callout",
+        "tone": "success",
+        "body": "Click top-right → **Switch back** to `daily-admin`. Then in **IAM → Roles**, delete `lab-readonly-role` to keep your account tidy. IAM Roles & STS are **$0 Always Free** permanently."
+      },
+      {
+        "heading": "Quick Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Incident Drill:** A secret scanner flags two leaked AWS keys in a public GitHub repo: one starts with `AKIA...` and one starts with `ASIA...`. Which one **auto-expires**, and which one is an **immediate emergency** until manually deactivated?\n\nReply in chat with your answer, `\"done\"`, or a doubt."
+      }
+    ],
+    "qa": [
+      {
+        "question": "Walk me through creating an IAM Role, assuming it with AWS CLI (`sts assume-role`), verifying `ASIA...`, and cleaning up ($0).",
+        "answer": "Running `aws sts assume-role` lets you experience temporary credentials hands-on without touching EC2 or Lambda. Always clean up the test role in reverse order (`detach-role-policy` → `delete-role`).",
+        "example": "Creating `lab-readonly-role` trusted by your own AWS account, assuming it for 15 minutes (`900` seconds), and verifying your active identity:",
+        "lang": "bash",
+        "code": "# 1. Get your Account ID & write the Trust Policy (WHO can assume the role)\nACCT=$(aws sts get-caller-identity --query Account --output text)\ncat <<EOF > /tmp/trust.json\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Effect\": \"Allow\",\n    \"Principal\": { \"AWS\": \"arn:aws:iam::${ACCT}:root\" },\n    \"Action\": \"sts:AssumeRole\"\n  }]\n}\nEOF\n\n# 2. Create Role & attach ReadOnlyAccess (WHAT it can do)\naws iam create-role \\\n  --role-name lab-readonly-role \\\n  --assume-role-policy-document file:///tmp/trust.json\naws iam attach-role-policy \\\n  --role-name lab-readonly-role \\\n  --policy-arn arn:aws:iam::aws:policy/ReadOnlyAccess\n\n# 3. Assume the Role for 15 min (notice AccessKeyId starts with ASIA!)\nCREDS=$(aws sts assume-role \\\n  --role-arn \"arn:aws:iam::${ACCT}:role/lab-readonly-role\" \\\n  --role-session-name cli-test \\\n  --duration-seconds 900 \\\n  --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' \\\n  --output text)\nread -r AK SK ST <<< \"$CREDS\"\necho \"Temp key prefix: ${AK:0:4}...\" # prints ASIA...\n\n# 4. Verify identity using the temp creds (subshell only!)\nAWS_ACCESS_KEY_ID=\"$AK\" AWS_SECRET_ACCESS_KEY=\"$SK\" AWS_SESSION_TOKEN=\"$ST\" \\\n  aws sts get-caller-identity\n\n# 5. CLEANUP ($0 tidy hygiene — reverse order!)\naws iam detach-role-policy \\\n  --role-name lab-readonly-role \\\n  --policy-arn arn:aws:iam::aws:policy/ReadOnlyAccess\naws iam delete-role --role-name lab-readonly-role\nrm -f /tmp/trust.json",
+        "steps": [
+          "Run steps **1–2** to create `lab-readonly-role` with both a **Trust Policy** and `ReadOnlyAccess`.",
+          "Run step **3** — note `AK` starts with **`ASIA`** (temporary!). *(If you get `AccessDenied` on `assume-role`, wait ~10 seconds for IAM eventual consistency and retry.)*",
+          "Run step **4** — confirm `Arn` contains **`assumed-role/lab-readonly-role/cli-test`**.",
+          "Run step **5** to detach the policy, delete the role, and remove `/tmp/trust.json`."
+        ]
+      },
+      {
+        "question": "Trust Policy vs. Permissions Policy — show me both side by side for a real AWS Lambda function.",
+        "answer": "Think of the **Trust Policy** as the *bouncer* deciding **who** may put on the role badge, and the **Permissions Policy** as the *keycard* deciding **which doors** that badge unlocks once worn.",
+        "example": "A Lambda function reading items from one S3 bucket needs a Trust Policy referencing `lambda.amazonaws.com` plus a scoped Permissions Policy:",
+        "lang": "json",
+        "code": "// 1. TRUST POLICY (Who can assume this role?)\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Effect\": \"Allow\",\n    \"Principal\": { \"Service\": \"lambda.amazonaws.com\" },\n    \"Action\": \"sts:AssumeRole\"\n  }]\n}\n\n// 2. PERMISSIONS POLICY (What can it do once assumed?)\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Effect\": \"Allow\",\n    \"Action\": [\"s3:GetObject\"],\n    \"Resource\": \"arn:aws:s3:::my-app-docs/*\"\n  }]\n}",
+        "steps": [
+          "If Lambda says *\"The role defined for the function cannot be assumed by Lambda\"* → fix the **Trust Policy** (`Principal.Service`).",
+          "If Lambda runs and throws *\"AccessDenied calling GetObject\"* → fix the **Permissions Policy** (`Action` / `Resource`).",
+          "Bonus: In Phase 6 CI/CD, GitHub Actions uses `sts:AssumeRoleWithWebIdentity` (OIDC) with the exact same two-policy concept — zero static keys!"
+        ]
+      }
+    ]
+  },
+  {
     "id": "leetcode-day-4",
     "track": "leetcode",
     "day": 4,
