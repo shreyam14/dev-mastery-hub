@@ -350,6 +350,92 @@
   <script id="lessons-data" type="application/json">
 [
   {
+    "id": "leetcode-day-5",
+    "track": "leetcode",
+    "day": 5,
+    "phase": "Phase 1 · Arrays & Hashing",
+    "date": "2026-12-30",
+    "readTime": "5 min",
+    "level": "Medium",
+    "cost": "",
+    "title": "Product of Array Except Self (LC #238)",
+    "subtitle": "Skip division — combine running left prefix and right suffix products in two O(n) passes and O(1) extra space.",
+    "nextUp": "Tomorrow (7:00 PM IST): Day 6 — Valid Sudoku (LC #36) or Two Pointers Kickoff",
+    "sections": [
+      {
+        "heading": "Yesterday's Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Day 4 Twist Answer:** For `[4, 4, 4, 4]` (`n = 4`), the max frequency is `4`, so it lands in `buckets[4]`. Since arrays are 0-indexed, `buckets.length` must be **`nums.length + 1` (5)** — otherwise index `4` is out of bounds and misses the bucket."
+      },
+      {
+        "heading": "The Problem",
+        "type": "markdown",
+        "body": "Given an integer array `nums`, return an array `answer` such that `answer[i]` equals the **product of every element in `nums` except `nums[i]`**.\n\n- **Hard constraint:** Must run in **`O(n)`** time and **without using division**.\n- **Example:** `nums = [1, 2, 3, 4]` → `output = [24, 12, 8, 6]`\n- **Constraints:** `2 <= nums.length <= 10^5`, `-30 <= nums[i] <= 30`, guaranteed to fit in a 32-bit signed integer."
+      },
+      {
+        "heading": "Pattern Trigger — The Aha!",
+        "type": "markdown",
+        "body": "Brute force multiplies all `n - 1` neighbors for each index → **`O(n²)`** (times out at `10^5`). Dividing the total product by `nums[i]` is forbidden and crashes on zeros.\n\n**The interview cue:** Whenever each output `i` needs *everything to the LEFT of `i` combined with everything to the RIGHT of `i`*, reach for **Prefix + Suffix**:\n\n`answer[i] = (product of nums[0..i-1]) × (product of nums[i+1..n-1])`\n\nEven better: store the prefix products directly inside `res`, then sweep **right-to-left** with a single running `suffix` number to avoid two extra arrays."
+      },
+      {
+        "heading": "Dry-Run Walkthrough",
+        "type": "markdown",
+        "body": "Trace `nums = [1, 2, 3, 4]`:\n- **Pass 1 (Left → Right, store prefix before `i`):**\n  - `i=0`: `res[0]=1`, `prefix=1×1=1`\n  - `i=1`: `res[1]=1`, `prefix=1×2=2`\n  - `i=2`: `res[2]=2`, `prefix=2×3=6`\n  - `i=3`: `res[3]=6`, `prefix=6×4=24` → `res = [1, 1, 2, 6]`\n- **Pass 2 (Right → Left, multiply by suffix after `i`):**\n  - `i=3`: `res[3]=6×1=6`, `suffix=4`\n  - `i=2`: `res[2]=2×4=8`, `suffix=12`\n  - `i=1`: `res[1]=1×12=12`, `suffix=24`\n  - `i=0`: `res[0]=1×24=24`, `suffix=24` → **`[24, 12, 8, 6]`**"
+      },
+      {
+        "heading": "Clean TypeScript Solution",
+        "type": "code",
+        "lang": "ts",
+        "body": "function productExceptSelf(nums: number[]): number[] {\n  const n = nums.length;\n  const res = new Array<number>(n).fill(1);\n\n  // Pass 1: res[i] holds product of all elements strictly LEFT of i\n  let prefix = 1;\n  for (let i = 0; i < n; i++) {\n    res[i] = prefix;\n    prefix *= nums[i];\n  }\n\n  // Pass 2: multiply in product of all elements strictly RIGHT of i\n  let suffix = 1;\n  for (let i = n - 1; i >= 0; i--) {\n    const value = res[i] * suffix;\n    // Normalize IEEE-754 -0 (e.g., -1 * 0) to +0 for strict assertions\n    res[i] = value === 0 ? 0 : value;\n    suffix *= nums[i];\n  }\n\n  return res;\n}"
+      },
+      {
+        "heading": "Complexity",
+        "type": "callout",
+        "tone": "success",
+        "body": "**Time:** `O(n)` — two linear passes over `nums`.  \n**Space:** `O(1)` auxiliary — the problem explicitly excludes the returned `res` array from extra space."
+      },
+      {
+        "heading": "Pitfalls & Edge Cases",
+        "type": "markdown",
+        "body": "- **JavaScript `-0` trap:** On `[-1, 1, 0, -3, 3]`, `-1 * 0` produces **`-0`**. `(-0 === 0)` is `true`, but `Object.is(-0, 0)` (used by Jest/Vitest `toEqual`) is `false`! Normalizing `value === 0 ? 0 : value` prevents sneaky test failures.\n- **Zeros handled automatically:** One zero puts the product of non-zero items at that zero's index and `0` everywhere else; two or more zeros yield all `0`s — no `if` branches required.\n- **Order matters inside each loop:** Write `res[i] = prefix` (or `*= suffix`) **before** multiplying `prefix`/`suffix` by `nums[i]`, otherwise `nums[i]` leaks into its own slot."
+      },
+      {
+        "heading": "5-Min Micro-Practice",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Twist:** Suppose an interviewer changes the rule and says: *\"Now division IS allowed — write the cleanest `O(n)` solution that still handles 0, 1, and 2+ zeros.\"* How many passes do you need, and what exact branch condition handles each zero count? Reply `\"done\"`, your approach, or a doubt!"
+      }
+    ],
+    "qa": [
+      {
+        "question": "Trace [-1, 1, 0, -3, 3] step-by-step and compare with the division-allowed twist",
+        "answer": "Prefix/suffix handles zeros without branching because `0` wipes out only the positions *after* it during Pass 1 and *before* it during Pass 2 — leaving the zero's own index untouched with the product of everything else. With division allowed, you must count zeros explicitly: `>= 2` zeros returns all `0`s immediately, `1` zero places `nonZeroProduct` solely at `zeroIdx`, and `0` zeros divides `totalProduct / num`.",
+        "example": "On `nums = [-1, 1, 0, -3, 3]`: Pass 1 writes `res = [1, -1, -1, 0, 0]`. Pass 2 multiplies by right suffixes `[0, 0, -9, 3, 1]` → `[0, -0, 9, 0, 0]` → normalized to `[0, 0, 9, 0, 0]`.",
+        "lang": "ts",
+        "code": "// Follow-up: Division ALLOWED (O(n) time, O(1) extra space)\nfunction productExceptSelfWithDivision(nums: number[]): number[] {\n  let nonZeroProd = 1;\n  let zeroCount = 0;\n  let zeroIdx = -1;\n\n  for (let i = 0; i < nums.length; i++) {\n    if (nums[i] === 0) {\n      zeroCount++;\n      zeroIdx = i;\n      if (zeroCount >= 2) return new Array<number>(nums.length).fill(0);\n    } else {\n      nonZeroProd *= nums[i];\n    }\n  }\n\n  if (zeroCount === 1) {\n    const res = new Array<number>(nums.length).fill(0);\n    res[zeroIdx] = nonZeroProd;\n    return res;\n  }\n\n  return nums.map((n) => nonZeroProd / n);\n}",
+        "steps": [
+          "1. Loop once tracking `nonZeroProd`, `zeroCount`, and `zeroIdx`.",
+          "2. Early return all `0`s the moment `zeroCount >= 2`.",
+          "3. If `zeroCount === 1`, only `res[zeroIdx]` receives `nonZeroProd`; every other slot stays `0`.",
+          "4. Otherwise (`zeroCount === 0`), map each element `n` to `nonZeroProd / n`."
+        ]
+      },
+      {
+        "question": "Why does -1 * 0 break strict TS/JS tests, and what if products exceed Number.MAX_SAFE_INTEGER?",
+        "answer": "JavaScript uses IEEE-754 floating-point numbers, which distinguish `+0` and `-0`. Multiplying any negative value by `0` gives `-0`, so Jest/Vitest `toEqual` (which uses `Object.is`) flags `[0, -0, 9, 0, 0]` vs `[0, 0, 9, 0, 0]`. For huge arrays where products overflow `2^53 - 1`, switch to `BigInt` (`1n`, `0n`), which also has **no `-0`**!",
+        "example": "`Object.is(-1 * 0, 0)` returns `false`, whereas `0n * -1n === 0n` and `Object.is(0n, -0n)` is `true`.",
+        "lang": "ts",
+        "code": "// BigInt variant: exact arbitrary precision & no -0 quirk\nfunction productExceptSelfBigInt(nums: number[]): bigint[] {\n  const n = nums.length;\n  const res = new Array<bigint>(n).fill(1n);\n\n  let prefix = 1n;\n  for (let i = 0; i < n; i++) {\n    res[i] = prefix;\n    prefix *= BigInt(nums[i]);\n  }\n\n  let suffix = 1n;\n  for (let i = n - 1; i >= 0; i--) {\n    res[i] *= suffix;\n    suffix *= BigInt(nums[i]);\n  }\n  return res;\n}",
+        "steps": [
+          "1. For standard LeetCode constraints (fits in 32-bit int), stick with `number` and normalize `value === 0 ? 0 : value`.",
+          "2. Never use `value | 0` as a shortcut if inputs might exceed 32-bit signed integers — bitwise OR silently truncates!",
+          "3. For real financial/combinatorial pipelines exceeding `Number.MAX_SAFE_INTEGER`, use `BigInt`."
+        ]
+      }
+    ]
+  },
+  {
     "id": "coveo-day-4",
     "track": "coveo",
     "day": 4,
