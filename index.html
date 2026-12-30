@@ -350,6 +350,83 @@
   <script id="lessons-data" type="application/json">
 [
   {
+    "id": "coveo-day-4",
+    "track": "coveo",
+    "day": 4,
+    "phase": "Phase 1 · Platform Foundations",
+    "date": "2026-12-30",
+    "readTime": "5 min",
+    "level": "Beginner",
+    "cost": "",
+    "title": "Facets, Tabs & Sorting Mechanics",
+    "subtitle": "Keep filters fast with `cq`, prevent jumping facets with `freezeCurrentValues`, and sort only on typed sortable fields.",
+    "nextUp": "Tomorrow (1:00 PM IST): Day 5 — Document-Level Security & Late Binding",
+    "sections": [
+      {
+        "heading": "Yesterday's Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Day 3 Quick Check Answer:** `AAA_BetaHelp` gets hijacked by `Customers` because the Admin Console lists pipelines **alphabetically**, while Coveo evaluates conditional Query Pipelines **oldest to newest** by their immutable creation `position`. First match wins — always use explicit, mutually exclusive conditions (or a dedicated `searchHub`) instead of relying on alphabetical names."
+      },
+      {
+        "heading": "Why This Matters",
+        "type": "markdown",
+        "body": "A search box alone feels like fishing blindfolded. In real enterprise search — support portals, docs, ecommerce — users immediately reach for **tabs** (e.g., Docs vs. Videos), **facets** (narrow by product, version, author), and **sort controls** (Relevancy vs. Newest vs. Price).\n\nGetting those three wrong in Coveo quietly ruins **both speed and ML relevance**: putting tab filters in `q` pollutes query suggestions, forgetting `freezeCurrentValues` makes checkboxes jump out from under the cursor, and sorting prices stored as `String` puts `\"100\"` before `\"20\"`."
+      },
+      {
+        "heading": "Core Concepts (Plus Classic Gotcha)",
+        "type": "markdown",
+        "body": "1. **Facets (`facets[]`)** — Dynamic counts computed across the matching result set *excluding* the facet's own selection (disjunctive faceting), so users can multi-select values without counts collapsing to zero.\n   - Key fields per object: `facetId` (unique UI ID), `field` (must be enabled as **Facet** in field settings), `type` (`\"specific\"`, `\"numericalRange\"`, `\"dateRange\"`, or `\"hierarchical\"`), `numberOfValues` (default `8`), `isFieldExpanded`, and `currentValues[]` with `{ value, state: \"idle\" | \"selected\" }`.\n   - **`freezeCurrentValues: true`** freezes the visible list order while a user clicks checkboxes so options don't jump mid-click.\n\n2. **Tabs (`cq` — Constant Query)** — Static structural filters like `@objecttype==\"Documentation\"` or `@source==\"ProductDocs\"` belong in `cq`, **never** in `q`.\n   - Coveo aggressively caches `cq` bitsets in RAM and keeps tab syntax out of Usage Analytics `queryText` so ML models (QS / ART) don't learn fake user queries.\n   - Rule of thumb: `q` = what the user typed · `aq` = dynamic user selections (facets/filters) · `cq` = static UI/tab/security scope.\n\n3. **Sorting (`sortCriteria`)** — Tells the index how to order matches:\n   - `relevancy` (default): full Coveo ranking + QREs/QRFs + ML boosts.\n   - `date descending` / `date ascending`: built-in indexed `@date`.\n   - `qre`: orders purely by Query Ranking Expression scores.\n   - `@field ascending` / `@field descending`: custom sort on any field marked **Sortable** (e.g., `@price ascending`).\n\n> **Classic Gotcha:** When `freezeCurrentValues: true`, Coveo requires `numberOfValues` to **equal `currentValues.length`**, or the Search API returns a `400` validation error (or mismatched facet state). And if a custom field like `@price` is typed as `String` instead of `Double`/`Integer`, lexicographical sorting puts `\"99\"` *after* `\"1000\"`."
+      },
+      {
+        "heading": "Mini Snippet — Search API v2 Request",
+        "type": "code",
+        "lang": "json",
+        "body": "{\n  \"q\": \"sso setup\",\n  \"searchHub\": \"DocsPortal\",\n  \"cq\": \"@objecttype==\\\"Documentation\\\"\",\n  \"sortCriteria\": \"relevancy\",\n  \"facets\": [\n    {\n      \"facetId\": \"product-facet\",\n      \"field\": \"product\",\n      \"type\": \"specific\",\n      \"numberOfValues\": 2,\n      \"freezeCurrentValues\": true,\n      \"isFieldExpanded\": true,\n      \"currentValues\": [\n        { \"value\": \"Platform\", \"state\": \"selected\", \"preventAutoSelect\": false },\n        { \"value\": \"CLI\", \"state\": \"idle\", \"preventAutoSelect\": false }\n      ]\n    }\n  ]\n}"
+      },
+      {
+        "heading": "Micro-Project (5–10 Min — Local TS Lab)",
+        "type": "markdown",
+        "body": "No paid Coveo org needed. Build a tiny local `buildSearchPayload()` helper in TypeScript (run with `npx tsx` or your browser console) that models tabs, facet toggles, and sort criteria safely:\n\n1. Define a mock tab map: `ALL -> \"\"`, `DOCS -> '@objecttype==\"Documentation\"'`, `VIDEOS -> '@objecttype==\"Video\"'` and place the selected expression in **`cq`** (never `q`).\n2. Maintain a `currentValues` array for the `product` facet (`Platform`, `CLI`, `SDK`). Write `toggleFacetValue(values, target)` to immutably flip `state` between `\"idle\"` and `\"selected\"`.\n3. When building the payload with `freezeCurrentValues: true`, automatically set `numberOfValues: currentValues.length` so the request never fails validation.\n4. Add a guard that validates `sortCriteria`: allow only `\"relevancy\"`, `\"date descending\"`, `\"date ascending\"`, `\"qre\"`, or `@<field> (ascending|descending)` where `<field>` is in an explicit `SORTABLE_FIELDS` allowlist.\n\n**Verify:** Call `buildSearchPayload` with tab `DOCS`, toggle `Platform` on, and pass an unsortable field like `\"@summary ascending\"` — confirm it throws a clear error instead of shipping a broken Search API request."
+      },
+      {
+        "heading": "Quick Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "A teammate ships a **Docs Portal** with a `Price` sort dropdown (`@price ascending`) and a **Blog** tab that appends `@filetype==\"blog\"` directly onto `q`. Users report two bugs: `$100` appears before `$20`, and Query Suggestions now autocomplete `@filetype==\"blog\"`. **What are the two exact fixes you make?** Reply `\"done\"`, your answer, or a doubt!"
+      }
+    ],
+    "qa": [
+      {
+        "question": "Step-by-step: How do I wire Facets, Tabs & Sort safely in React/Next.js with a Coveo Search Token?",
+        "answer": "Keep your **API key strictly server-side** inside a Next.js Route Handler that mints a short-lived **Search Token** (`POST /rest/search/v2/token`). Your Client Component holds only the tab, facet `currentValues`, and `sortCriteria` state and calls the Search API (or Coveo Headless controllers like `buildFacet`, `buildTab`, `buildSort`) using that short-lived token.",
+        "example": "A Docs Portal toggles between `Docs` / `Videos` tabs (`cq`), multi-selects `product` facet values without options jumping (`freezeCurrentValues: true`), and switches between `relevancy` and `date descending`.",
+        "lang": "ts",
+        "code": "// app/api/coveo/token/route.ts (Server-only — API key never reaches browser)\nimport { NextResponse } from \"next/server\";\n\nexport async function POST() {\n  const orgId = process.env.COVEO_ORG_ID!;\n  const apiKey = process.env.COVEO_SEARCH_TOKEN_MINT_KEY!; // Needs Impersonate + Search\n  const res = await fetch(\n    `https://${orgId}.org.coveo.com/rest/search/v2/token`,\n    {\n      method: \"POST\",\n      headers: {\n        Authorization: `Bearer ${apiKey}`,\n        \"Content-Type\": \"application/json\",\n      },\n      body: JSON.stringify({\n        userIds: [{ name: \"anonymous\", provider: \"Email Security Provider\" }],\n        searchHub: \"DocsPortal\",\n        validFor: 3600000, // 1 hour\n      }),\n    }\n  );\n  if (!res.ok) return NextResponse.json({ error: \"Token mint failed\" }, { status: 502 });\n  const { token } = await res.json();\n  return NextResponse.json({ token, organizationId: orgId });\n}\n\n// lib/coveo-request.ts (Client-safe Search API v2 payload builder)\nexport type FacetValueState = {\n  value: string;\n  state: \"idle\" | \"selected\";\n  preventAutoSelect: boolean;\n};\n\nconst TAB_CQ = {\n  all: \"\",\n  docs: '@objecttype==\"Documentation\"',\n  videos: '@objecttype==\"Video\"',\n} as const;\n\nconst SORTABLE = new Set([\"relevancy\", \"date descending\", \"date ascending\", \"@price ascending\"]);\n\nexport function buildSearchPayload(opts: {\n  q: string;\n  tab: keyof typeof TAB_CQ;\n  sortCriteria: string;\n  productValues: FacetValueState[];\n  freeze?: boolean;\n}) {\n  if (!SORTABLE.has(opts.sortCriteria)) {\n    throw new Error(`Unsupported sortCriteria: ${opts.sortCriteria}`);\n  }\n  const freeze = opts.freeze ?? opts.productValues.length > 0;\n  return {\n    q: opts.q,\n    searchHub: \"DocsPortal\",\n    ...(TAB_CQ[opts.tab] ? { cq: TAB_CQ[opts.tab] } : {}),\n    sortCriteria: opts.sortCriteria,\n    facets: [\n      {\n        facetId: \"product-facet\",\n        field: \"product\",\n        type: \"specific\",\n        freezeCurrentValues: freeze,\n        numberOfValues: freeze ? opts.productValues.length : 8,\n        isFieldExpanded: true,\n        currentValues: opts.productValues,\n      },\n    ],\n  };\n}\n\nexport function toggleFacet(values: FacetValueState[], target: string): FacetValueState[] {\n  return values.map((v) =>\n    v.value === target ? { ...v, state: v.state === \"selected\" ? \"idle\" : \"selected\" } : v\n  );\n}",
+        "steps": [
+          "1. In Coveo Admin Console → **Fields**, verify `product` has **Facet** enabled and any custom sort field (e.g., `price`) uses a numeric type (`Double`/`Integer`) with **Sortable** enabled.",
+          "2. Create an API key with only **Execute queries** / **Impersonate** (or use a free trial / mock JSON server for local practice) and store it in `.env.local` as `COVEO_SEARCH_TOKEN_MINT_KEY` — never prefix with `NEXT_PUBLIC_`.",
+          "3. Mint a short-lived Search Token in `app/api/coveo/token/route.ts` pinned to `searchHub: \"DocsPortal\"`.",
+          "4. Keep tab filters strictly in `cq`, facet selections in `facets[].currentValues`, and validate `sortCriteria` against an allowlist before posting to `/rest/search/v2` (with `Authorization: Bearer <searchToken>`).",
+          "5. Set `numberOfValues: currentValues.length` whenever `freezeCurrentValues: true`, or switch to **Coveo Headless** (`buildFacet`, `buildTab`, `buildSort`), which manages `freezeCurrentValues` and analytics automatically."
+        ]
+      },
+      {
+        "question": "Why did my facet request throw HTTP 400 with freezeCurrentValues, and how should facet analytics be logged today?",
+        "answer": "Two common Coveo Search API gotchas: (1) when `freezeCurrentValues: true`, `numberOfValues` **must equal `currentValues.length`**, otherwise the API rejects the payload. Set `freezeCurrentValues: false` on the *initial* search (empty `currentValues`), then pass `freezeCurrentValues: true` and `numberOfValues: currentValues.length` on user clicks so the UI order stays pinned. (2) Coveo deprecated facet tracking via legacy `customData` in September 2024 — custom Search API integrations should send structured `facetState` entries to the Usage Analytics Write API (or let Coveo Headless/Atomic emit them for you).",
+        "example": "User clicks the 2nd value (`CLI`) in a facet displaying 5 items. Sending `freezeCurrentValues: true` with `numberOfValues: 8` fails because `currentValues` only has 5 entries.",
+        "lang": "json",
+        "code": "// Analytics payload excerpt (replacing deprecated customData facet keys)\n{\n  \"actionCause\": \"facetSelect\",\n  \"searchQueryUid\": \"<response.searchUid>\",\n  \"facetState\": [\n    {\n      \"field\": \"product\",\n      \"id\": \"product-facet\",\n      \"facetType\": \"specific\",\n      \"value\": \"CLI\",\n      \"valuePosition\": 2,\n      \"state\": \"selected\"\n    }\n  ]\n}",
+        "steps": [
+          "1. Initial load: send `freezeCurrentValues: false`, `numberOfValues: 8`, `currentValues: []`.",
+          "2. On click: toggle the clicked value in the returned array, then send `freezeCurrentValues: true` with `numberOfValues: currentValues.length`.",
+          "3. When user clicks **Show more**, set `freezeCurrentValues: false` and increase `numberOfValues` (e.g., `currentValues.length + 8`).",
+          "4. Pass `response.searchUid` and structured `facetState` (not legacy `customData`) to Usage Analytics so ART/DNE models learn from facet clicks."
+        ]
+      }
+    ]
+  },
+  {
     "id": "react-day-4",
     "track": "react",
     "day": 4,
