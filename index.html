@@ -350,6 +350,79 @@
   <script id="lessons-data" type="application/json">
 [
   {
+    "id": "react-day-4",
+    "track": "react",
+    "day": 4,
+    "phase": "Phase 1 · Modern React & TS Foundations",
+    "date": "2026-12-30",
+    "readTime": "5 min",
+    "level": "Intermediate",
+    "cost": "",
+    "title": "useState vs useReducer & Immutability",
+    "subtitle": "Stop mutating arrays in place — centralize multi-field transitions into a typed reducer.",
+    "nextUp": "Tomorrow (9:00 AM IST): Day 5 — Derived State & Lifting State Up",
+    "sections": [
+      {
+        "heading": "Yesterday's Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**TSX `<T>` syntax trap:** `.tsx` parses `<T>` as an opening JSX tag! Fix it by writing **`export function Picker<T>(...)`** or adding a trailing comma: **`<T,>`** (or a constraint like `<T extends { id: string }>`)."
+      },
+      {
+        "heading": "Why This Matters",
+        "type": "markdown",
+        "body": "When a form or cart grows 4+ coupled `useState` calls (`items`, `loading`, `error`, `selectedId`), bugs sneak in from forgetting to reset one flag when another changes.\n\nThink of **`useReducer`** as a **bank ledger**: instead of directly scribbling over numbers across five event handlers, you dispatch explicit transactions (`{ type: \"ADD\" }`, `{ type: \"CLEAR\" }`) into one pure, testable function."
+      },
+      {
+        "heading": "Core Concepts",
+        "type": "markdown",
+        "body": "- **`useState` vs. `useReducer`:** Use `useState` for simple independent values (toggles, inputs). Switch to `useReducer` when **multiple fields transition together** or the next state depends on complex rules.\n- **Reference equality (`Object.is`):** React compares the old state reference to the new one. If it's the **same object/array reference**, React assumes nothing changed and skips re-rendering.\n- **Discriminated union actions:** Typing `type Action = { type: \"ADD\"; item: Item } | { type: \"REMOVE\"; id: string }` gives autocomplete and exhaustive checking inside `switch (action.type)`.\n- **Classic gotcha:** Calling `items.push(newItem); setItems(items);` (or `items.sort()`) mutates the existing array in place — the reference stays identical, so the screen **never updates**!"
+      },
+      {
+        "heading": "Mini Code Snippet",
+        "type": "code",
+        "lang": "tsx",
+        "body": "import { useReducer } from \"react\";\n\ntype Todo = { id: string; text: string; done: boolean };\ntype Action =\n  | { type: \"ADD\"; text: string }\n  | { type: \"TOGGLE\"; id: string }\n  | { type: \"CLEAR_DONE\" };\n\nfunction todoReducer(state: Todo[], action: Action): Todo[] {\n  switch (action.type) {\n    case \"ADD\":\n      return [...state, { id: crypto.randomUUID(), text: action.text, done: false }];\n    case \"TOGGLE\":\n      return state.map((t) => (t.id === action.id ? { ...t, done: !t.done } : t));\n    case \"CLEAR_DONE\":\n      return state.filter((t) => !t.done);\n  }\n}\n\n// Usage: const [todos, dispatch] = useReducer(todoReducer, []);"
+      },
+      {
+        "heading": "Micro-Project — Build a Typed Reducer (5–10 Min)",
+        "type": "markdown",
+        "body": "1. Drop `todoReducer` into a React/Next.js Client Component with `useReducer(todoReducer, [])`.\n2. Wire an input + button that calls `dispatch({ type: \"ADD\", text })`, click items to `TOGGLE`, and add a **Clear Done** button.\n3. Intentionally break `TOGGLE` once by mutating `t.done = !t.done; return state;` — watch the UI freeze!\n4. Restore the immutable `state.map(...)` line and watch instant updates return.\n\n**Verification:** Every `ADD`, `TOGGLE`, and `CLEAR_DONE` returns a **brand-new array reference** and updates the DOM immediately."
+      },
+      {
+        "heading": "Quick Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Bug Hunt:** Why does `const next = items; next.sort(); setItems(next);` **fail to re-render** in React — and what clean 1-expression ES2023 array method (or spread) fixes it without mutating `items`?\n\nReply in chat with your answer, `\"done\"`, or a doubt."
+      }
+    ],
+    "qa": [
+      {
+        "question": "How do I update nested arrays/objects cleanly without mutating state (including ES2023 helpers)?",
+        "answer": "Never mutate in place — return new copies **only along the path you changed** (structural sharing). Modern JS/TS also gives you non-mutating array methods: **`.toSorted()`**, **`.toSpliced()`**, **`.toReversed()`**, and **`.with(index, value)`**!",
+        "example": "Updating one nested item's quantity and sorting without touching the original array:",
+        "lang": "ts",
+        "code": "// ❌ Mutating (breaks React change detection & StrictMode)\n// items.sort((a, b) => a.price - b.price);\n\n// ✅ Immutable non-mutating update with ES2023 + spread\nconst updated = items\n  .map((item) =>\n    item.id === targetId ? { ...item, qty: item.qty + 1 } : item\n  )\n  .toSorted((a, b) => a.price - b.price);\n\n// Alternative before ES2023 (copy first, then sort):\nconst sortedCopy = [...items].sort((a, b) => a.price - b.price);",
+        "steps": [
+          "Avoid `.push()`, `.pop()`, `.splice()`, `.sort()`, and `.reverse()` directly on React state arrays.",
+          "Use `.map()`, `.filter()`, spread `[...arr]`, or ES2023 `.toSorted()` / `.with()`.",
+          "For deeply nested drafts (4+ levels), consider `structuredClone()` or Immer (`use-immer`)."
+        ]
+      },
+      {
+        "question": "Does passing `dispatch` down to child components trigger unnecessary re-renders?",
+        "answer": "No! React guarantees that the `dispatch` function returned by `useReducer` has a **stable identity** across re-renders (it never changes). That makes it ideal for passing to deeply nested children or memoized rows without wrapping it in `useCallback`.",
+        "example": "Notice `<TodoRow>` can receive `dispatch` directly and dispatch typed actions safely:",
+        "lang": "tsx",
+        "code": "import { memo, type Dispatch } from \"react\";\n\ntype Action = { type: \"TOGGLE\"; id: string } | { type: \"REMOVE\"; id: string };\n\nconst TodoRow = memo(function TodoRow({\n  todo,\n  dispatch,\n}: {\n  todo: { id: string; text: string; done: boolean };\n  dispatch: Dispatch<Action>;\n}) {\n  return (\n    <li onClick={() => dispatch({ type: \"TOGGLE\", id: todo.id })}>\n      {todo.done ? \"✓ \" : \"\"}{todo.text}\n    </li>\n  );\n});",
+        "steps": [
+          "Type the prop as `Dispatch<Action>` (imported as a type from `\"react\"`).",
+          "Pass `dispatch` straight down — its reference stays constant even when parent state updates."
+        ]
+      }
+    ]
+  },
+  {
     "id": "aws-day-4",
     "track": "aws",
     "day": 4,
