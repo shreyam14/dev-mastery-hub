@@ -15,7 +15,7 @@
 | Track | Tag | Schedule (IST) | Current Day | Current Phase | Completed | Quick Checks | Last Updated | Next Run |
 | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- | :--- |
 | AWS Master Engineer | `☁️ [AWS]` | 8:00 AM daily | Day 4 | Phase 1: Foundations | 0 | 0 | 2026-12-30 | Dec 31, 8:00 AM |
-| React + Next.js | `⚛️ [REACT-NEXT]` | 9:00 AM daily | Day 3 | Phase 1: Modern React & TS | 0 | 0 | 2026-12-29 | Dec 30, 9:00 AM |
+| React + Next.js | `⚛️ [REACT-NEXT]` | 9:00 AM daily | Day 4 | Phase 1: Modern React & TS | 0 | 0 | 2026-12-30 | Dec 31, 9:00 AM |
 | Coveo | `🔎 [COVEO]` | 1:00 PM daily | Day 3 | Phase 1: Platform Foundations | 0 | 0 | 2026-12-29 | Dec 30, 1:00 PM |
 | LeetCode (TypeScript) | `🧠 [LEETCODE]` | 7:00 PM daily | Day 4 | Phase 1: Arrays & Hashing | 0 | 0 | 2026-12-29 | Dec 30, 7:00 PM |
 
@@ -83,6 +83,7 @@ flowchart LR
 
 | Date (IST) | Track | Day | Topic / Problem | Status | Micro-Project | Quick Check | Key Takeaway / Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 2026-12-30 | `⚛️ [REACT-NEXT]` | Day 4 | `useState` vs `useReducer` & Immutability | 🆕 Delivered | Typed `todoReducer` + mutation test | Pending | `Object.is` reference equality; ES2023 `.toSorted()` |
 | 2026-12-30 | `☁️ [AWS]` | Day 4 | IAM Roles, STS AssumeRole & Temp Credentials | 🆕 Delivered | `lab-readonly-role` + `sts assume-role` CLI | Pending | Trust vs Permissions policy; `ASIA...` temp vs `AKIA...` |
 | 2026-12-29 | `🧠 [LEETCODE]` | Day 4 | Top K Frequent Elements (LC #347) — Arrays & Hashing (Medium) | 🆕 Delivered | Bucket-index boundary twist | Pending | Bounded frequency Bucket Sort in O(n); avoid `fill([])` |
 | 2026-12-29 | `🔎 [COVEO]` | Day 3 | Search Hubs & Query Pipelines | 🆕 Delivered | TS pipeline router + token Q&A | Pending | Enforce `searchHub` in token; evaluated oldest-to-newest |
