@@ -17,7 +17,7 @@
 | AWS Master Engineer | `☁️ [AWS]` | 8:00 AM daily | Day 5 | Phase 1: Foundations | 0 | 0 | 2026-12-31 | Jan 1, 8:00 AM |
 | React + Next.js | `⚛️ [REACT-NEXT]` | 9:00 AM daily | Day 5 | Phase 1: Modern React & TS | 0 | 0 | 2026-12-31 | Jan 1, 9:00 AM |
 | Coveo | `🔎 [COVEO]` | 1:00 PM daily | Day 5 | Phase 1: Platform Foundations | 0 | 0 | 2026-12-31 | Jan 1, 1:00 PM |
-| LeetCode (TypeScript) | `🧠 [LEETCODE]` | 7:00 PM daily | Day 5 | Phase 1: Arrays & Hashing | 0 | 0 | 2026-12-30 | Dec 31, 7:00 PM |
+| LeetCode (TypeScript) | `🧠 [LEETCODE]` | 7:00 PM daily | Day 6 | Phase 1: Arrays & Hashing | 0 | 0 | 2026-12-31 | Jan 1, 7:00 PM |
 
 ---
 
@@ -83,6 +83,7 @@ flowchart LR
 
 | Date (IST) | Track | Day | Topic / Problem | Status | Micro-Project | Quick Check | Key Takeaway / Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 2026-12-31 | `🧠 [LEETCODE]` | Day 6 | Longest Consecutive Sequence (LC #128) — Arrays & Hashing (Medium) | 🆕 Delivered | Return actual sequence (`bestStart`) twist | Pending | Iterate `numSet` + `!has(n - 1)` start filter in O(n) |
 | 2026-12-31 | `🔎 [COVEO]` | Day 5 | Document-Level Security: Early vs Late Binding | 🆕 Delivered | TS ACL identity cache simulator + token Q&A | Pending | Early binding + Search Token `userIds`; filters != security |
 | 2026-12-31 | `⚛️ [REACT-NEXT]` | Day 5 | Derived State & Avoiding Redundant `useEffect` | 🆕 Delivered | `ProductCatalog` refactor + `key` reset | Pending | Compute during render; `key` resets state; `AbortController` |
 | 2026-12-31 | `☁️ [AWS]` | Day 5 | Shared Responsibility & Least-Privilege IAM | 🆕 Delivered | `lab-external-audit` + Access Advisor CLI | Pending | External Analyzer = `$0`; Unused/Internal are paid |
@@ -124,7 +125,7 @@ flowchart LR
 
 | Pattern | Easy | Medium | Hard | Confidence (1–5) | Last Problem |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| Arrays & Hashing | 0 | 0 | 0 | — | Product of Array Except Self (LC #238) *(pending)* |
+| Arrays & Hashing | 0 | 0 | 0 | — | Longest Consecutive Sequence (LC #128) *(pending)* |
 | Two Pointers | 0 | 0 | 0 | — | — |
 | Sliding Window | 0 | 0 | 0 | — | — |
 | Stack / Monotonic Stack | 0 | 0 | 0 | — | — |
