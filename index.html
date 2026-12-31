@@ -350,6 +350,91 @@
   <script id="lessons-data" type="application/json">
 [
   {
+    "id": "leetcode-day-6",
+    "track": "leetcode",
+    "day": 6,
+    "phase": "Phase 1 · Arrays & Hashing",
+    "date": "2026-12-31",
+    "readTime": "5 min",
+    "level": "Medium",
+    "cost": "",
+    "title": "Longest Consecutive Sequence (LC #128)",
+    "subtitle": "Skip sorting — load a `Set` and only start counting at true streak heads where `!set.has(n - 1)` for O(n) time.",
+    "nextUp": "Tomorrow (7:00 PM IST): Day 7 — Weekly Pattern Drill & Twist Challenge (Phase 1)",
+    "sections": [
+      {
+        "heading": "Yesterday's Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Day 5 Twist Answer:** With division allowed, **1 counting pass** collects `nonZeroProd`, `zeroCount`, and `zeroIdx`: return all `0`s immediately if `zeroCount >= 2`; place `nonZeroProd` only at `zeroIdx` if `zeroCount === 1`; otherwise map `n => nonZeroProd / n`."
+      },
+      {
+        "heading": "The Problem",
+        "type": "markdown",
+        "body": "Given an unsorted integer array `nums`, return the length of the **longest consecutive elements sequence** (`x, x + 1, x + 2, ...`, in any index order).\n\n- **Hard constraint:** Must run in **`O(n)`** time (sorting is `O(n log n)`!).\n- **Example:** `nums = [100, 4, 200, 1, 3, 2]` → **`4`** (sequence `[1, 2, 3, 4]`)\n- **Constraints:** `0 <= nums.length <= 10^5`, `-10^9 <= nums[i] <= 10^9`."
+      },
+      {
+        "heading": "Pattern Trigger — The Aha!",
+        "type": "markdown",
+        "body": "Putting every number into a **`Set<number>`** gives `O(1)` lookup, but counting upward from *every* number still re-scans overlapping streaks → `O(n²)`.\n\n**The interview cue:** *\"Unsorted array + consecutive values + `O(n)` time\"* screams **Hash Set Start-of-Sequence Filter**:\n\nA number `n` is the **start of a streak** *if and only if* **`!numSet.has(n - 1)`**. Skip every middle/end element so each streak is walked **once**."
+      },
+      {
+        "heading": "Dry-Run Walkthrough",
+        "type": "markdown",
+        "body": "Build `numSet = {100, 4, 200, 1, 3, 2}` and iterate over `numSet`:\n- `n = 100`: `99` not in set → start streak: `100` (len **1**)\n- `n = 4`: `3` **is** in set → **skip**\n- `n = 200`: `199` not in set → start streak: `200` (len **1**)\n- `n = 1`: `0` not in set → start streak: `1 → 2 → 3 → 4` (len **4** ✅)\n- `n = 3`: `2` **is** in set → **skip**\n- `n = 2`: `1` **is** in set → **skip**\n\nResult: **`longest = 4`**."
+      },
+      {
+        "heading": "Clean TypeScript Solution",
+        "type": "code",
+        "lang": "ts",
+        "body": "function longestConsecutive(nums: number[]): number {\n  if (nums.length === 0) return 0;\n\n  const numSet = new Set<number>(nums);\n  let longest = 0;\n\n  // Iterate over numSet (NOT nums!) so duplicate starts never re-walk streaks\n  for (const num of numSet) {\n    if (numSet.has(num - 1)) continue; // not the start of a sequence\n\n    let current = num;\n    let streak = 1;\n    while (numSet.has(current + 1)) {\n      current++;\n      streak++;\n    }\n    if (streak > longest) longest = streak;\n  }\n\n  return longest;\n}"
+      },
+      {
+        "heading": "Complexity",
+        "type": "callout",
+        "tone": "success",
+        "body": "**Time:** `O(n)` — every unique value is checked once by the outer loop and walked at most once by the inner `while` loop (`<= 2n` Set lookups total).  \n**Space:** `O(n)` — for `numSet`."
+      },
+      {
+        "heading": "Pitfalls & Edge Cases",
+        "type": "markdown",
+        "body": "- **Looping `nums` instead of `numSet` (Classic TLE!):** On `[0, 0, 0, ..., 1, 2, ..., 50000]`, looping `nums` hits `0` thousands of times and re-walks the entire streak each time → **`O(n²)`**! Looping `for (const num of numSet)` eliminates duplicates completely.\n- **Empty array `[]`:** Must return `0` (don't initialize `longest = 1`).\n- **Negatives & duplicates:** `[-1, 0, 1, 0]` cleanly yields `3` (`[-1, 0, 1]`) — `Set` deduplicates automatically and `num - 1` handles negatives without special logic."
+      },
+      {
+        "heading": "5-Min Micro-Practice",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Twist:** How do you modify `longestConsecutive` with just **1 extra variable** (`bestStart`) so it returns the **actual sequence array** (e.g. `[1, 2, 3, 4]`) instead of just `4`? Tomorrow is **Day 7 Weekly Pattern Drill**! Reply `\"done\"`, your approach, or a doubt."
+      }
+    ],
+    "qa": [
+      {
+        "question": "Follow-up twist: Return the actual consecutive sequence [1, 2, 3, 4] — AND why does iterating nums cause TLE?",
+        "answer": "Track `bestStart` alongside `longest`: whenever `streak > longest`, save both `longest = streak` and `bestStart = num`, then generate `[bestStart, bestStart + 1, ..., bestStart + longest - 1]` at the end. And remember: iterating `for (const num of nums)` when `nums` has 50,000 duplicate `0`s followed by `1..50,000` runs the `while` loop 50,000 times (~2.5 billion steps!). Iterating `numSet` visits `0` **once**.",
+        "example": "`longestConsecutiveSeq([100, 4, 200, 1, 3, 2])` → `[1, 2, 3, 4]`. Empty `[]` → `[]`.",
+        "lang": "ts",
+        "code": "function longestConsecutiveSeq(nums: number[]): number[] {\n  if (nums.length === 0) return [];\n\n  const numSet = new Set<number>(nums);\n  let longest = 0;\n  let bestStart = 0;\n\n  for (const num of numSet) {\n    if (numSet.has(num - 1)) continue;\n\n    let current = num;\n    while (numSet.has(current + 1)) {\n      current++;\n    }\n    const streak = current - num + 1;\n    if (streak > longest) {\n      longest = streak;\n      bestStart = num;\n    }\n  }\n\n  return Array.from({ length: longest }, (_, i) => bestStart + i);\n}",
+        "steps": [
+          "1. Keep `bestStart = num` inside `if (streak > longest)`.",
+          "2. Compute `streak = current - num + 1` instead of incrementing a separate counter.",
+          "3. Construct the final slice in `O(longest)` with `Array.from({ length: longest }, (_, i) => bestStart + i)`."
+        ]
+      },
+      {
+        "question": "When would someone choose Sorting over a Set — and what TS gotcha breaks it?",
+        "answer": "If an interviewer strictly demands **`O(1)` extra space** (no `Set` allowed) and permits mutating the input array, sort in place (`O(n log n)` time, `O(1)`/`O(log n)` space) and skip duplicates (`if (nums[i] === nums[i - 1]) continue`). **Watch out for JavaScript's default `.sort()`**: without `(a, b) => a - b`, `[100, 2, -1].sort()` sorts *as strings* → `[-1, 100, 2]`!",
+        "example": "`[100, 2, -1].toSorted((a, b) => a - b)` → `[-1, 2, 100]` (safe numeric ascending order).",
+        "lang": "ts",
+        "code": "function longestConsecutiveSorted(nums: number[]): number {\n  if (nums.length === 0) return 0;\n  const sorted = nums.toSorted((a, b) => a - b); // MUST pass comparator!\n\n  let longest = 1;\n  let streak = 1;\n  for (let i = 1; i < sorted.length; i++) {\n    if (sorted[i] === sorted[i - 1]) continue; // ignore duplicates\n    streak = sorted[i] === sorted[i - 1] + 1 ? streak + 1 : 1;\n    if (streak > longest) longest = streak;\n  }\n  return longest;\n}",
+        "steps": [
+          "1. Always pass `(a, b) => a - b` when sorting numbers in TS/JS.",
+          "2. Skip duplicate adjacent values (`sorted[i] === sorted[i - 1]`) without resetting `streak`.",
+          "3. Reset `streak = 1` whenever the gap is larger than `+1`."
+        ]
+      }
+    ]
+  },
+  {
     "id": "coveo-day-5",
     "track": "coveo",
     "day": 5,
