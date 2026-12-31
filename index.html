@@ -350,6 +350,87 @@
   <script id="lessons-data" type="application/json">
 [
   {
+    "id": "aws-day-5",
+    "track": "aws",
+    "day": 5,
+    "phase": "Phase 1 · Foundations & IAM",
+    "date": "2026-12-31",
+    "readTime": "5 min",
+    "level": "Beginner",
+    "cost": "$0 Free Tier",
+    "title": "Shared Responsibility & Least-Privilege IAM",
+    "subtitle": "Know where AWS security ends, where yours begins, and tighten permissions using $0 Access Advisor & External Access Analyzer.",
+    "nextUp": "Tomorrow (8:00 AM IST): Day 6 — AWS CLI v2 Mastery, Named Profiles & Safe Querying",
+    "sections": [
+      {
+        "heading": "Yesterday's Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Day 4 Incident Answer:** **`ASIA...`** is a temporary STS credential — it **auto-expires** (still rotate/revoke the role session if abused!). **`AKIA...`** is a long-lived IAM user key — **immediate emergency**: deactivate it in IAM, audit CloudTrail, delete it, and move to roles/STS."
+      },
+      {
+        "heading": "Why This Matters",
+        "type": "markdown",
+        "body": "Almost no cloud breaches come from attackers breaking into an AWS data center. They happen because *we* assumed AWS secured everything — leaving an EC2 SSH port open to `0.0.0.0/0`, shipping an S3 bucket publicly readable, or attaching `AdministratorAccess` because debugging `AccessDenied` felt annoying.\n\n**The Shared Responsibility Model** draws the exact line between what AWS patches for you and what *you* get paged for at 3 AM. Pairing it with **least-privilege auditing** turns security from guesswork into a repeatable 5-minute habit."
+      },
+      {
+        "heading": "Core Concepts (Plus Classic $0 Gotcha)",
+        "type": "markdown",
+        "body": "- **AWS owns \"Security *of* the Cloud\":** Physical data centers, cooling, server hardware, network fabric, hypervisors, and underlying OS patching for managed services (RDS, Lambda, S3, DynamoDB).\n- **You own \"Security *in* the Cloud\":** Customer data, IAM users/groups/roles/MFA, S3 public-access blocks, Security Group/NACL rules, encryption choices, and guest OS/app patching on **EC2**.\n- **Least-Privilege Audit Loop:** Don't guess which actions a role needs — grant tightly, then inspect **IAM Access Advisor** (`generate-service-last-accessed-details`, tracks up to **400 days** of activity) and **IAM Access Analyzer** to remove unused permissions and unintended external sharing.\n\n> **Classic $0 Gotcha (2026 Pricing):** Inside IAM Access Analyzer, **External Access Analyzer**, **policy validation**, and **policy generation** are **$0 always free**. However, **Unused Access Analyzers** (`$0.20`/identity/month after any one-time 120-day no-cost period), **Internal Access Analyzers** (`$9.00`/resource/month), and **Custom Policy Check APIs** (`$0.002`/call) are **paid features**! Always choose **External access** for `$0` labs."
+      },
+      {
+        "heading": "Cheat Sheet — Who Owns What?",
+        "type": "code",
+        "lang": "bash",
+        "body": "Layer                 | EC2 (IaaS) | RDS (Managed) | S3 / Lambda\n----------------------+------------+---------------+------------\nYour Data & IAM/MFA   |    YOU     |      YOU      |     YOU\nFirewall / SG / TLS   |    YOU     |      YOU      |  YOU (cfg)\nApp Runtime / Config  |    YOU     |      YOU      |  YOU (code)\nGuest OS Patching     |    YOU     |      AWS      |     AWS\nHypervisor & Network  |    AWS     |      AWS      |     AWS\nData Center Hardware  |    AWS     |      AWS      |     AWS"
+      },
+      {
+        "heading": "Micro-Project (Step-by-Step · $0 Free Tier)",
+        "type": "markdown",
+        "body": "Run a **zero-cost least-privilege audit** on your own account using Access Analyzer (External) + Access Advisor:\n\n1. **Console check:** Open **IAM → Access Analyzer → Analyzers** and verify no *paid* `INTERNAL_ACCESS` analyzer exists. Create one **External access** analyzer named `lab-external-audit` scoped to your **Current account** (`$0` always free).\n2. **Review findings:** Check the **Findings** tab — any public or cross-account S3 bucket, IAM role trust policy, KMS key, or SQS queue pops up automatically.\n3. **Audit a role/user with Access Advisor (CLI):** Run `aws iam generate-service-last-accessed-details` against your `daily-admin` user or `lab-readonly-role` ARN to see which services were *actually* touched vs never used.\n4. **Verify $0 status:** Inspect the generated job output — look for services showing `\"LastAuthenticated\": null` (prime candidates to strip when tightening policies!)."
+      },
+      {
+        "heading": "Cleanup ($0 Safety)",
+        "type": "callout",
+        "tone": "success",
+        "body": "`lab-external-audit` (`type: EXTERNAL_ACCESS` / `ACCOUNT`) is **$0 always free**, so keeping it protects your account permanently! To leave zero lab resources behind, delete it cleanly: `aws accessanalyzer delete-analyzer --analyzer-name lab-external-audit`. Run `aws accessanalyzer list-analyzers` to confirm zero paid analyzers exist."
+      },
+      {
+        "heading": "Quick Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "Three things happen in your AWS account this week: (1) A critical **Linux kernel flaw** hits your EC2 web server, (2) A **hypervisor bug** hits the underlying physical host, and (3) An **RDS PostgreSQL** minor engine patch is due. **Who is responsible for patching (1), (2), and (3)?** Reply `\"done\"`, your answer, or a doubt!"
+      }
+    ],
+    "qa": [
+      {
+        "question": "Step-by-step (Console + AWS CLI): Create a $0 External Access Analyzer, run Access Advisor, verify, and clean up",
+        "answer": "Combine **IAM Access Analyzer (External)** to spot any resource shared outside your account with **IAM Access Advisor** to list unused services on an IAM role or user — both are **$0**.",
+        "example": "Audit your `daily-admin` IAM user (or `lab-readonly-role`) to see which AWS services it actually called, verify no unexpected external access exists, then delete the lab analyzer if desired.",
+        "lang": "bash",
+        "code": "# 1) Create a $0 External Access Analyzer scoped to THIS account\naws accessanalyzer create-analyzer \\\n  --analyzer-name lab-external-audit \\\n  --type ACCOUNT\n\n# 2) Confirm ONLY the free ACCOUNT (external access) analyzer exists\naws accessanalyzer list-analyzers \\\n  --query \"analyzers[].{Name:name,Type:type,Status:status}\" \\\n  --output table\n\n# 3) Check for any external/public resource findings\nANALYZER_ARN=$(aws accessanalyzer list-analyzers \\\n  --query \"analyzers[?name=='lab-external-audit'].arn\" --output text)\naws accessanalyzer list-findings --analyzer-arn \"$ANALYZER_ARN\" --output table\n\n# 4) Run Access Advisor on an IAM user/role (tracks up to 400 days)\nACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nJOB_ID=$(aws iam generate-service-last-accessed-details \\\n  --arn \"arn:aws:iam::${ACCOUNT_ID}:user/daily-admin\" \\\n  --granularity SERVICE_LEVEL \\\n  --query JobId --output text)\n\n# 5) Wait ~3s and inspect unused vs used services\nsleep 3\naws iam get-service-last-accessed-details \\\n  --job-id \"$JOB_ID\" \\\n  --query \"ServicesLastAccessed[].{Service:ServiceName,LastUsed:LastAuthenticated}\" \\\n  --output table\n\n# 6) Optional $0 cleanup (delete lab analyzer)\naws accessanalyzer delete-analyzer --analyzer-name lab-external-audit",
+        "steps": [
+          "1. Run Step 1–2 (or in Console: **IAM → Access Analyzer → Create analyzer → External access → Current account**). Double-check the type is `ACCOUNT` (free), NOT `ACCOUNT_INTERNAL_ACCESS` (paid!).",
+          "2. Run Step 3 to verify whether any IAM role trust policy or bucket is publicly/externally exposed.",
+          "3. Run Step 4–5 to pull the Access Advisor report (`--granularity ACTION_LEVEL` gives even finer action-level unused checks on supported services).",
+          "4. Keep `lab-external-audit` for free continuous protection, or run Step 6 to clean it up completely."
+        ]
+      },
+      {
+        "question": "How do I prevent a developer from creating an IAM role with AdministratorAccess (privilege escalation)?",
+        "answer": "Attach an **IAM Permissions Boundary**! A Permissions Boundary does **not** grant permissions by itself — it sets the **maximum ceiling** of what an IAM user or role can ever do. Effective permissions are the **intersection** of Identity Policy **AND** Permissions Boundary (so `Admin (*)` ∩ `S3-ReadOnly Boundary` = `S3-ReadOnly`).",
+        "example": "Allow a junior dev to create roles only if they attach your `dev-max-boundary` policy, blocking them from escalating beyond `s3:*` and `logs:*` in your sandbox.",
+        "lang": "json",
+        "code": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"AllowCreateRoleOnlyWithBoundary\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\"iam:CreateRole\", \"iam:PutRolePolicy\"],\n      \"Resource\": \"arn:aws:iam::123456789012:role/dev-*\",\n      \"Condition\": {\n        \"StringEquals\": {\n          \"iam:PermissionsBoundary\": \"arn:aws:iam::123456789012:policy/dev-max-boundary\"\n        }\n      }\n    }\n  ]\n}",
+        "steps": [
+          "1. Create a managed policy (`dev-max-boundary`) listing the maximum allowed services/actions.",
+          "2. Require `iam:PermissionsBoundary` via the `Condition` block whenever devs call `iam:CreateRole`.",
+          "3. Remember to explicitly `Deny` devs from deleting or detaching the boundary itself (`iam:DeleteRolePermissionsBoundary`) so they can't bypass it!"
+        ]
+      }
+    ]
+  },
+  {
     "id": "leetcode-day-5",
     "track": "leetcode",
     "day": 5,
