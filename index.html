@@ -350,6 +350,81 @@
   <script id="lessons-data" type="application/json">
 [
   {
+    "id": "react-day-5",
+    "track": "react",
+    "day": 5,
+    "phase": "Phase 1 · Modern React & TS Foundations",
+    "date": "2026-12-31",
+    "readTime": "5 min",
+    "level": "Intermediate",
+    "cost": "",
+    "title": "Derived State & Avoiding Redundant useEffect",
+    "subtitle": "Stop mirroring state inside `useEffect` — compute values during render and reserve effects strictly for external systems.",
+    "nextUp": "Tomorrow (9:00 AM IST): Day 6 — Lifting State, Controlled Inputs & Refs",
+    "sections": [
+      {
+        "heading": "Yesterday's Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Day 4 Bug Hunt Answer:** `const next = items; next.sort(); setItems(next);` mutates the array in place, so `Object.is(items, next)` is **`true`** and React bails out of re-rendering! Fix it in one expression with ES2023 **`setItems(items.toSorted())`** (or `setItems([...items].sort())`)."
+      },
+      {
+        "heading": "Why This Matters",
+        "type": "markdown",
+        "body": "The #1 source of bugs and wasted renders in production React codebases isn't slow DOM diffing — it's **redundant state synchronized with `useEffect`**.\n\nEvery time you mirror props or state into another `useState` inside an effect, React renders once with **stale data**, commits to the DOM, runs your effect, and immediately forces a **second render**. Deleting unnecessary effects makes components faster, shorter, and far easier to reason about."
+      },
+      {
+        "heading": "Core Concepts (Plus Classic Gotcha)",
+        "type": "markdown",
+        "body": "1. **Derived State = Just a Variable** — If a value can be calculated from existing `props` or `state` (`fullName`, `filteredItems`, `cartTotal`, `isValid`), compute it directly during render with a plain `const`.\n2. **Effects Sync External Systems Only** — Reach for `useEffect` solely to talk to something *outside* React: browser APIs (`IntersectionObserver`, `window` listeners), timers, WebSockets, third-party widgets, or imperative fetches.\n3. **Reset State With `key`, Not `useEffect`** — When a form should reset whenever `userId` changes, pass `<ProfileForm key={userId} user={user} />`. Changing `key` discards the old state cleanly in **one** render.\n4. **Handle Events in Handlers** — Sending analytics or submitting a form belongs in `onClick` / `onSubmit`, never inside a `useEffect` watching a boolean flag.\n\n> **Classic Gotcha:** Putting a freshly created object or array (like `const filter = { q }` or `items.filter(...)`) in a `useEffect` dependency array creates a **new reference every render**, causing an **infinite loop** if the effect calls `setState`!"
+      },
+      {
+        "heading": "Mini Code Snippet — Before vs After",
+        "type": "code",
+        "lang": "tsx",
+        "body": "// ❌ Anti-pattern: extra state + extra render + stale flash\nfunction CatalogBad({ items, query }: { items: Product[]; query: string }) {\n  const [filtered, setFiltered] = useState<Product[]>(items);\n  useEffect(() => {\n    setFiltered(items.filter((i) => i.name.toLowerCase().includes(query.toLowerCase())));\n  }, [items, query]);\n  return <p>{filtered.length} result(s)</p>;\n}\n\n// ✅ Clean: derived right during render (1 pass, always in sync)\nfunction CatalogGood({ items, query }: { items: Product[]; query: string }) {\n  const normalized = query.trim().toLowerCase();\n  const filtered = items.filter((i) => i.name.toLowerCase().includes(normalized));\n  const total = filtered.reduce((sum, i) => sum + i.price, 0);\n  return <p>{filtered.length} result(s) · ${total.toFixed(2)}</p>;\n}"
+      },
+      {
+        "heading": "Micro-Project (5–10 Min Hands-On)",
+        "type": "markdown",
+        "body": "Build or refactor a tiny **`ProductCatalog`** component in TypeScript:\n\n1. Start with `products` (array prop), `query` (`useState('')`), and `category` (`useState<'all' | 'books' | 'gear'>('all')`).\n2. Compute **`visibleProducts`** and **`totalValue`** as plain `const` variables during render — **zero `useEffect` calls**.\n3. Add a `selectedId` state and render `<ProductNotes key={selectedId} productId={selectedId} />` with an internal `draft` note input. Switch products and verify the draft resets cleanly with no effect!\n4. Add `console.log('render')` at the top and confirm typing in the search box prints **1 render per keystroke** (not 2!)."
+      },
+      {
+        "heading": "Quick Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "A teammate writes: (1) `useEffect(() => setFullName(first + ' ' + last), [first, last])` and (2) `useEffect(() => setDraft(user.bio), [user.id])` inside `<BioEditor user={user} />`. **How do you eliminate BOTH `useEffect` calls in 2 lines?** Reply `\"done\"`, your answer, or a doubt!"
+      }
+    ],
+    "qa": [
+      {
+        "question": "If I DO need to fetch data inside useEffect, how do I prevent race conditions and stale overwrites?",
+        "answer": "When a user types fast (`\"re\"` → `\"react\"`), the slower `\"re\"` response can arrive *after* `\"react\"` and overwrite newer UI state! Always return a **cleanup function** using `AbortController` (or an `ignore` boolean flag) so stale responses are discarded. In production apps, prefer Next.js **Server Components**, **TanStack Query**, or React 19's `use()` + Suspense over hand-rolled fetch effects.",
+        "example": "Typing rapidly in a search box triggers overlapping requests; aborting the previous fetch guarantees the UI always matches the latest `query`.",
+        "lang": "tsx",
+        "code": "import { useEffect, useState } from \"react\";\n\nexport function UserSearch({ query }: { query: string }) {\n  const [results, setResults] = useState<string[]>([]);\n\n  useEffect(() => {\n    if (!query.trim()) {\n      setResults([]);\n      return;\n    }\n    const controller = new AbortController();\n\n    async function load() {\n      try {\n        const res = await fetch(`/api/users?q=${encodeURIComponent(query)}`, {\n          signal: controller.signal,\n        });\n        const data: { names: string[] } = await res.json();\n        setResults(data.names);\n      } catch (err) {\n        if ((err as Error).name !== \"AbortError\") console.error(err);\n      }\n    }\n\n    load();\n    return () => controller.abort(); // cancels superseded request\n  }, [query]);\n\n  return <ul>{results.map((name) => <li key={name}>{name}</li>)}</ul>;\n}",
+        "steps": [
+          "1. Create a fresh `AbortController` inside `useEffect` before calling `fetch`.",
+          "2. Pass `{ signal: controller.signal }` into `fetch`.",
+          "3. Ignore `AbortError` in your `catch` block so intentional cancellations don't spam error logs.",
+          "4. Return `() => controller.abort()` so React cancels the previous request whenever `query` changes or the component unmounts."
+        ]
+      },
+      {
+        "question": "Should I wrap every derived calculation in useMemo?",
+        "answer": "**No!** Filtering 50 items takes microseconds — wrapping everything in `useMemo` adds dependency-tracking overhead and visual clutter. Reach for `useMemo` only when (a) the computation is genuinely expensive (e.g., thousands of items, fuzzy search, sorting/aggregating big tables) OR (b) you need a **stable object/array reference** for a `React.memo` child or `useEffect` dependency. (Bonus: React Compiler automates much of this in modern React 19+ setups!)",
+        "example": "A table of 10,000 rows re-renders whenever a modal toggles open (`isModalOpen`), so memoizing on `[rows, query]` skips re-filtering all 10,000 items.",
+        "lang": "tsx",
+        "code": "const visibleRows = useMemo(() => {\n  const q = query.trim().toLowerCase();\n  return rows\n    .filter((row) => row.title.toLowerCase().includes(q))\n    .toSorted((a, b) => a.rank - b.rank);\n}, [rows, query]); // modal open/close skips this work",
+        "steps": [
+          "1. Start with a plain `const` variable during render.",
+          "2. If interactions feel laggy, measure with **React DevTools Profiler** before optimizing.",
+          "3. Add `useMemo` only around measured slow calculations or values passed to memoized children."
+        ]
+      }
+    ]
+  },
+  {
     "id": "aws-day-5",
     "track": "aws",
     "day": 5,
