@@ -350,6 +350,83 @@
   <script id="lessons-data" type="application/json">
 [
   {
+    "id": "coveo-day-5",
+    "track": "coveo",
+    "day": 5,
+    "phase": "Phase 1 · Platform Foundations",
+    "date": "2026-12-31",
+    "readTime": "5 min",
+    "level": "Beginner",
+    "cost": "",
+    "title": "Document-Level Security: Early vs Late Binding",
+    "subtitle": "Keep secured search fast and accurate using Coveo's early-binding Security Identity Cache and server-minted Search Tokens.",
+    "nextUp": "Tomorrow (1:00 PM IST): Day 6 — Reading Coveo Log Browser & Relevance Debugging",
+    "sections": [
+      {
+        "heading": "Yesterday's Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Day 4 Quick Check Answer:** (1) Change `price` to a numeric field type (**`Double`/`Integer`**) with **Sortable** enabled so `$20` sorts before `$100` (string sorting puts `\"100\"` first!). (2) Move `@filetype==\"blog\"` out of `q` into **`cq`** so Query Suggestions stop autocompleting filter syntax and Coveo can cache the tab."
+      },
+      {
+        "heading": "Why This Matters",
+        "type": "markdown",
+        "body": "Returning a single restricted HR policy or customer ticket to the wrong user is a career-defining incident. Yet calling SharePoint, Salesforce, or your SQL DB *live* to check permissions on every search result destroys latency and breaks pagination and facet counts.\n\n**Document-level security** solves both speed and safety — if you understand the difference between **early binding** (what Coveo uses) and **late binding** (what breaks at scale)."
+      },
+      {
+        "heading": "Core Concepts (Plus Classic Gotcha)",
+        "type": "markdown",
+        "body": "1. **Early Binding (How Coveo Works)** — At **indexing time**, crawlers pull each item's **allowed/denied permissions** alongside its text. Group memberships live in Coveo's **Security Identity Cache**. At query time, Coveo expands the user's identities from the cache and filters unauthorized items *before* ranking or counting facets → **millisecond speed + exact facet counts**.\n\n2. **Late Binding (The Trade-off)** — Waits until **query time** to ask the source system *\"Can Alice read these 10 results?\"* Permissions are never stale, *but* latency spikes, source APIs get rate-limited, and a page of 10 results shrinks awkwardly to 3.\n\n3. **Search Tokens (`userIds`)** — Your backend verifies the logged-in user, then calls Coveo's token endpoint with a private API key holding **`Search - Impersonate`**. Coveo returns a short-lived **HS256-signed JWT** carrying `userIds` (each with `name`, `type`, `provider`), plus optional enforced `searchHub` and `filter`.\n\n> **Classic Gotcha:** **Query Pipeline filters and client-side `cq` are NOT security boundaries!** Never index private files with `\"sourceVisibility\": \"SHARED\"` and try to hide them via `NOT @source==\"HR_Docs\"` in a pipeline — another pipeline, direct API call, or misconfigured ART rule can leak them. Always secure content with **source/item-level permissions**."
+      },
+      {
+        "heading": "Mini Snippet — Secured Search Architecture Flow",
+        "type": "code",
+        "lang": "json",
+        "body": "// 1) Index time (Early Binding): item stored with ACL permissions\n//    Allowed: [Group:\"Engineering\", User:\"alice@acme.com\"]\n//    Denied:  [Group:\"Contractors\"]\n\n// 2) Query time: Server mints Search Token via POST /rest/search/token\n{\n  \"userIds\": [\n    {\n      \"name\": \"alice@acme.com\",\n      \"type\": \"User\",\n      \"provider\": \"Email Security Provider\"\n    }\n  ],\n  \"searchHub\": \"InternalWiki\",\n  \"validFor\": 3600000\n}"
+      },
+      {
+        "heading": "Micro-Project (5–10 Min — Local TS Lab)",
+        "type": "markdown",
+        "body": "No paid Coveo org needed! Simulate Coveo's **early-binding Security Identity Cache** locally in TypeScript (`npx tsx` or browser console):\n\n1. Create an `identityCache: Record<string, string[]>` mapping user emails to their resolved groups (e.g., `\"alice@acme.com\": [\"Engineering\", \"AllStaff\"]`, `\"bob@acme.com\": [\"Engineering\", \"Contractors\"]`).\n2. Create 4 mock docs, each with `{ id, title, allowed: string[], denied: string[], category: string }`. Put `\"Contractors\"` in `denied` on one Engineering doc.\n3. Write `canView(userEmail, doc)`: expand identities `[userEmail, ...(identityCache[userEmail] ?? [])]`, return `false` if **any** identity is in `doc.denied` (explicit Deny wins!), else `true` if **any** identity is in `doc.allowed`.\n4. Filter the docs *before* computing category facet counts — verify **Alice** and **Bob** see different counts for the exact same query!"
+      },
+      {
+        "heading": "Quick Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "A teammate indexes confidential **HR Docs** in a `SHARED` source (readable by everyone) and adds a Query Pipeline filter `NOT @source==\"HR_Docs\"` on the main support pipeline so non-HR employees won't see them. **Why is this still a serious data-leak risk, and what two mechanisms fix it properly?** Reply `\"done\"`, your answer, or a doubt!"
+      }
+    ],
+    "qa": [
+      {
+        "question": "Step-by-step: How do I mint a user-specific Coveo Search Token safely in Next.js App Router?",
+        "answer": "Never trust an email or group sent from the browser (`req.body.email`) — an attacker could swap it to `ceo@acme.com`! Authenticate the user **on the server** from your verified session cookie/JWT, then call `POST https://<ORG_ID>.org.coveo.com/rest/search/token` using a server-only API key granted the **`Search - Impersonate`** privilege.",
+        "example": "A Next.js Route Handler verifies the logged-in user via your auth helper (`getSessionUser()`), mints a 1-hour Search Token pinned to `searchHub: \"InternalWiki\"`, and returns only `{ token, organizationId }` to the Client Component.",
+        "lang": "ts",
+        "code": "// app/api/coveo/search-token/route.ts (Server-only Route Handler)\nimport { NextResponse } from \"next/server\";\nimport { getSessionUser } from \"@/lib/auth\"; // verifies HttpOnly session cookie\n\nexport async function POST() {\n  const user = await getSessionUser();\n  if (!user) {\n    return NextResponse.json({ error: \"Unauthorized\" }, { status: 401 });\n  }\n\n  const orgId = process.env.COVEO_ORG_ID!;\n  const apiKey = process.env.COVEO_IMPERSONATE_API_KEY!; // Search - Impersonate\n\n  const res = await fetch(`https://${orgId}.org.coveo.com/rest/search/token`, {\n    method: \"POST\",\n    headers: {\n      Authorization: `Bearer ${apiKey}`,\n      \"Content-Type\": \"application/json\",\n    },\n    body: JSON.stringify({\n      userIds: [\n        {\n          name: user.email, // ALWAYS derived from verified server session\n          type: \"User\",\n          provider: process.env.COVEO_SECURITY_PROVIDER ?? \"Email Security Provider\",\n        },\n      ],\n      searchHub: \"InternalWiki\",\n      validFor: 3600000, // 1 hour (ms)\n    }),\n  });\n\n  if (!res.ok) {\n    return NextResponse.json({ error: \"Failed to mint token\" }, { status: 502 });\n  }\n  const { token } = await res.json();\n  return NextResponse.json({ token, organizationId: orgId });\n}",
+        "steps": [
+          "1. In Coveo Admin Console → **API Keys**, create a key with **Search - Impersonate** (an Anonymous search key will fail with `403 Forbidden`!).",
+          "2. Store `COVEO_ORG_ID` and `COVEO_IMPERSONATE_API_KEY` in server-only `.env.local` (never `NEXT_PUBLIC_`).",
+          "3. Verify the caller's session server-side in `route.ts` and read `user.email` from the session — never from request JSON.",
+          "4. Pin `searchHub` in the token payload so users cannot switch hubs from DevTools to hit another pipeline.",
+          "5. Note on regional/HIPAA orgs: swap `.org.coveo.com` for your org's region endpoint (e.g., `org-eu.coveo.com` or `org-au.coveo.com`)."
+        ]
+      },
+      {
+        "question": "My token call returns 403 Forbidden — OR my user logs in and sees 0 secured docs. What should I check first?",
+        "answer": "Two classic causes: (1) **`403 Forbidden` on `/rest/search/token`** almost always means you used an **Anonymous** API key instead of an **Authenticated** key with **`Search - Impersonate`**. (2) **0 secured results** usually means the `provider` string in `userIds` doesn't *exactly* match the security provider attached to the source (e.g., `\"Email Security Provider\"` vs a custom Push/Okta provider), or the Security Identity Cache hasn't finished expanding the user's groups. Also note: **Platform Tokens** only pass `userIds` — unlike Search Tokens, they don't enforce `searchHub`, `pipeline`, or `filter`!",
+        "example": "Token sends `provider: \"Email Security Provider\"`, while the indexed SharePoint source expects `\"SharePoint Online\"` — Coveo treats them as completely separate identities and returns 0 restricted items.",
+        "lang": "json",
+        "code": "// Quick checklist payload for Coveo Swagger / curl testing\n{\n  \"userIds\": [\n    { \"name\": \"alice@acme.com\", \"type\": \"User\", \"provider\": \"Email Security Provider\" }\n  ],\n  \"searchHub\": \"InternalWiki\"\n}",
+        "steps": [
+          "1. Confirm the minting API key has **Search - Impersonate** privilege (not Anonymous).",
+          "2. Decode the returned Search Token locally (jwt.io) to verify `searchHub`, `userIds`, and `exp`.",
+          "3. In Admin Console → **Content → Security Identities**, search for `alice@acme.com` and verify her provider name and expanded groups match **character-for-character**.",
+          "4. Check **Content Browser** → inspect a missing item's **Permissions** tab to confirm Alice or her group is in Allowed and *not* in Denied."
+        ]
+      }
+    ]
+  },
+  {
     "id": "react-day-5",
     "track": "react",
     "day": 5,
