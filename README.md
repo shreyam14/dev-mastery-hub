@@ -14,7 +14,7 @@
 
 | Track | Tag | Schedule (IST) | Current Day | Current Phase | Completed | Quick Checks | Last Updated | Next Run |
 | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- | :--- |
-| AWS Master Engineer | `☁️ [AWS]` | 8:00 AM daily | Day 4 | Phase 1: Foundations | 0 | 0 | 2026-12-30 | Dec 31, 8:00 AM |
+| AWS Master Engineer | `☁️ [AWS]` | 8:00 AM daily | Day 5 | Phase 1: Foundations | 0 | 0 | 2026-12-31 | Jan 1, 8:00 AM |
 | React + Next.js | `⚛️ [REACT-NEXT]` | 9:00 AM daily | Day 4 | Phase 1: Modern React & TS | 0 | 0 | 2026-12-30 | Dec 31, 9:00 AM |
 | Coveo | `🔎 [COVEO]` | 1:00 PM daily | Day 4 | Phase 1: Platform Foundations | 0 | 0 | 2026-12-30 | Dec 31, 1:00 PM |
 | LeetCode (TypeScript) | `🧠 [LEETCODE]` | 7:00 PM daily | Day 5 | Phase 1: Arrays & Hashing | 0 | 0 | 2026-12-30 | Dec 31, 7:00 PM |
@@ -83,6 +83,7 @@ flowchart LR
 
 | Date (IST) | Track | Day | Topic / Problem | Status | Micro-Project | Quick Check | Key Takeaway / Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 2026-12-31 | `☁️ [AWS]` | Day 5 | Shared Responsibility & Least-Privilege IAM | 🆕 Delivered | `lab-external-audit` + Access Advisor CLI | Pending | External Analyzer = `$0`; Unused/Internal are paid |
 | 2026-12-30 | `🧠 [LEETCODE]` | Day 5 | Product of Array Except Self (LC #238) — Arrays & Hashing (Medium) | 🆕 Delivered | Division-allowed zero-count twist | Pending | Prefix + suffix in O(n)/O(1); normalize JS `-0` |
 | 2026-12-30 | `🔎 [COVEO]` | Day 4 | Facets, Tabs & Sorting Mechanics | 🆕 Delivered | TS `buildSearchPayload` + token Q&A | Pending | Tabs in `cq`, `freezeCurrentValues` count match & numeric sort |
 | 2026-12-30 | `⚛️ [REACT-NEXT]` | Day 4 | `useState` vs `useReducer` & Immutability | 🆕 Delivered | Typed `todoReducer` + mutation test | Pending | `Object.is` reference equality; ES2023 `.toSorted()` |
@@ -111,6 +112,7 @@ flowchart LR
 
 | Date (IST) | Day | Resource(s) Created | Region | Cleanup Status | Verified By |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| 2026-12-31 | Day 5 | `lab-external-audit` IAM Access Analyzer (`ACCOUNT` / External, optional lab) | Current region | ⏳ Keep or delete (`$0` Always Free) | Pending user check |
 | 2026-12-30 | Day 4 | `lab-readonly-role` IAM Role (optional lab) | Global | ⏳ Verify delete (`$0` Always Free) | Pending user check |
 | 2026-12-28 | Day 2 | Root MFA + `Admins` group + `daily-admin` IAM user *(optional `DevReaders`/`lab-reader` in Q&A)* | Global | ✅ Keep (`$0` Always Free) · Delete Q&A test user/group | Pending user check |
 
