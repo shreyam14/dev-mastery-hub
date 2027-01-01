@@ -350,6 +350,95 @@
   <script id="lessons-data" type="application/json">
 [
   {
+    "id": "leetcode-day-7",
+    "track": "leetcode",
+    "day": 7,
+    "phase": "Phase 1 · Weekly Pattern Drill (Arrays & Hashing)",
+    "date": "2027-01-01",
+    "readTime": "5 min",
+    "level": "Medium",
+    "cost": "",
+    "title": "Week 1 Pattern Drill + Subarray Sum Equals K (LC #560)",
+    "subtitle": "Spaced-repetition recall of Days 1–6, then fuse Complement Map + Prefix Sum to crush LC #560 in O(n).",
+    "nextUp": "Tomorrow (7:00 PM IST): Day 8 — Valid Palindrome (LC #125) · Two Pointers Kickoff",
+    "sections": [
+      {
+        "heading": "Yesterday's Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Day 6 Twist Answer:** Track `bestStart = num` inside `if (streak > longest)`, then build the sequence in `O(longest)` with `Array.from({ length: longest }, (_, i) => bestStart + i)` — zero extra passes!"
+      },
+      {
+        "heading": "Part 1 — Spaced Repetition Recall (Days 1–6)",
+        "type": "markdown",
+        "body": "Before reading the Q&A below, **name the exact pattern** that unlocks each problem in 5 seconds:\n\n1. **Prior Check (Day 1–6 Recap):** Pair sums → `Map` complement · Anagrams → `Int32Array(26)` balance / `#` signature · Top K freq → Bucket Sort · Except Self → Prefix × Suffix · Consecutive streak → `Set` + `!has(n - 1)`.\n2. **Recall Drill A:** *\"Group 10,000 log messages that use the exact same character frequencies.\"* Which Day's pattern, and what key bug must you prevent?\n3. **Recall Drill B:** *\"Return the top 5 IP addresses by request count in `O(n)` without sorting.\"* Which Day's pattern, and what is `buckets.length`?\n4. **Recall Drill C:** *\"Find the longest streak of consecutive order IDs in an unsorted batch in `O(n)`.\"* Which collection do you loop over to avoid TLE?\n\n*(Answers are tucked inside Q&A #1 below!)*"
+      },
+      {
+        "heading": "The Problem — Fresh Twist (LC #560)",
+        "type": "markdown",
+        "body": "**Subarray Sum Equals K:** Given an integer array `nums` (**may include negatives & zeros!**) and integer `k`, return the **total number of contiguous subarrays** whose sum equals `k`.\n\n- **Example:** `nums = [1, 2, 1, 2, 1]`, `k = 3` → **`4`** (`[1,2]`, `[2,1]`, `[1,2]`, `[2,1]`)\n- **Constraints:** `1 <= nums.length <= 2 * 10^4`, `-1000 <= nums[i] <= 1000`, `-10^7 <= k <= 10^7`."
+      },
+      {
+        "heading": "Pattern Trigger — The Aha!",
+        "type": "markdown",
+        "body": "This twist fuses **Day 1 (Complement `Map`) + Day 5 (Prefix pass)**!\n\nEvery contiguous subarray `(j..i]` has sum `prefix[i] - prefix[j]`. Setting that equal to `k` gives:\n\n`prefix[j] === prefix[i] - k`\n\nSo as you sweep left-to-right maintaining a running `prefix`, simply ask the `Map`: **\"How many earlier prefixes equaled `prefix - k`?\"**"
+      },
+      {
+        "heading": "Dry-Run Walkthrough",
+        "type": "markdown",
+        "body": "Trace `nums = [1, 2, 1, 2, 1]`, `k = 3` starting with `seen = Map { 0 => 1 }`, `prefix = 0`, `count = 0`:\n- `x = 1`: `prefix = 1`, `need = -2` (0) → `seen: {0:1, 1:1}`\n- `x = 2`: `prefix = 3`, `need = 0` (**+1** → `count = 1`) → `seen: {0:1, 1:1, 3:1}`\n- `x = 1`: `prefix = 4`, `need = 1` (**+1** → `count = 2`) → `seen: {0:1, 1:1, 3:1, 4:1}`\n- `x = 2`: `prefix = 6`, `need = 3` (**+1** → `count = 3`) → `seen: {0:1, 1:1, 3:1, 4:1, 6:1}`\n- `x = 1`: `prefix = 7`, `need = 4` (**+1** → `count = 4`) → `seen: {0:1, 1:1, 3:1, 4:1, 6:1, 7:1}`\n\nResult: **`4`**."
+      },
+      {
+        "heading": "Clean TypeScript Solution",
+        "type": "code",
+        "lang": "ts",
+        "body": "function subarraySum(nums: number[], k: number): number {\n  // Seed { 0 => 1 } so subarrays starting at index 0 are counted!\n  const seen = new Map<number, number>([[0, 1]]);\n  let prefix = 0;\n  let count = 0;\n\n  for (const num of nums) {\n    prefix += num;\n    count += seen.get(prefix - k) ?? 0;\n    seen.set(prefix, (seen.get(prefix) ?? 0) + 1);\n  }\n\n  return count;\n}"
+      },
+      {
+        "heading": "Complexity",
+        "type": "callout",
+        "tone": "success",
+        "body": "**Time:** `O(n)` — single pass with `O(1)` average `Map` lookups.  \n**Space:** `O(n)` — at most `n + 1` distinct prefix sums stored in `seen`."
+      },
+      {
+        "heading": "Pitfalls & Edge Cases",
+        "type": "markdown",
+        "body": "- **Forgetting `[[0, 1]]` seed:** Misses every subarray starting at index `0` (like `[1, 2]` for `k = 3`).\n- **Updating `seen` BEFORE checking `prefix - k`:** When `k = 0`, you'd wrongly count the empty subarray ending at `i` (adds `+1` for every element!).\n- **Trying Sliding Window:** Fails completely whenever `nums` contains **negative numbers** (shrinking the window isn't guaranteed to reduce the sum)."
+      },
+      {
+        "heading": "5-Min Micro-Practice",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Week 1 Twist Challenge:** Trace `subarraySum([0, 0, 0], 0)` by hand — **what does it return, and why are there 6 subarrays instead of 3?** Reply with your Recall Drill score (`X/3`), `\"done\"`, or any Week 1 doubt!"
+      }
+    ],
+    "qa": [
+      {
+        "question": "Recall Drill Answers (A, B, C) + trace of subarraySum([0, 0, 0], 0)",
+        "answer": "**Drill A (Day 3 — Group Anagrams):** 26-count canonical key with a **delimiter** (`counts.join(\"#\")`) so `[1, 11]` and `[11, 1]` never collide. **Drill B (Day 4 — Top K Frequent):** Bucket Sort indexed by frequency with `buckets.length = nums.length + 1` (and build with `Array.from`, never `.fill([])`!). **Drill C (Day 6 — Longest Consecutive):** Iterate over **`numSet`** (not `nums`) and skip unless `!numSet.has(num - 1)`. On `subarraySum([0, 0, 0], 0)`: `seen` starts `{0:1}` and adds `1 + 2 + 3 = 6` valid contiguous subarrays!",
+        "example": "`[0, 0, 0]` has 3 length-1 (`[0]`), 2 length-2 (`[0,0]`), and 1 length-3 (`[0,0,0]`) subarrays summing to `0` → `3 + 2 + 1 = 6`.",
+        "lang": "ts",
+        "code": "// Trace on nums = [0, 0, 0], k = 0:\n// init: seen = { 0 => 1 }, prefix = 0, count = 0\n// i=0 (0): prefix=0 -> count += seen.get(0) (1) -> count=1, seen={0:2}\n// i=1 (0): prefix=0 -> count += seen.get(0) (2) -> count=3, seen={0:3}\n// i=2 (0): prefix=0 -> count += seen.get(0) (3) -> count=6, seen={0:4}",
+        "steps": [
+          "1. Always check `seen.get(prefix - k)` BEFORE inserting the current `prefix`.",
+          "2. Notice why `seen` stores **frequencies** (not just a `Set`): multiple earlier prefixes can share the exact same sum (especially with zeros or negatives!)."
+        ]
+      },
+      {
+        "question": "When can I use Sliding Window instead of Prefix Sum + Map on subarray-sum problems?",
+        "answer": "Use **Sliding Window (`O(1)` space)** *only* when all numbers are **strictly non-negative (`>= 0`)** — expanding right always makes sum grow (or stay equal) and shrinking left always makes it smaller. The moment **negative numbers** are allowed (like LC #560), monotonicity breaks and you **must** switch to **Prefix Sum + HashMap**.",
+        "example": "On `[2, -1, 2]` with `k = 3`, shrinking past `2` drops the sum, hiding the valid window — Prefix Sum + Map finds `prefix=3` effortlessly.",
+        "lang": "ts",
+        "code": "// Quick rule-of-thumb helper:\n// Non-negative nums + target sum / max length -> Sliding Window (O(n) time, O(1) space)\n// Negatives allowed OR count exact subarrays == k -> Prefix Sum + Map (O(n) time, O(n) space)",
+        "steps": [
+          "1. Check constraints FIRST: can `nums[i]` be negative?",
+          "2. If negatives exist → jump straight to **Prefix Sum + `Map<prefix, freq>`**.",
+          "3. If strictly positive → **Two Pointers / Sliding Window** (Phase 2 preview!) gives `O(1)` extra space."
+        ]
+      }
+    ]
+  },
+  {
     "id": "coveo-day-6",
     "track": "coveo",
     "day": 6,
