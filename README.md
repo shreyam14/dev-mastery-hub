@@ -15,7 +15,7 @@
 | Track | Tag | Schedule (IST) | Current Day | Current Phase | Completed | Quick Checks | Last Updated | Next Run |
 | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- | :--- |
 | AWS Master Engineer | `☁️ [AWS]` | 8:00 AM daily | Day 6 | Phase 1: Foundations | 0 | 0 | 2027-01-01 | Jan 2, 8:00 AM |
-| React + Next.js | `⚛️ [REACT-NEXT]` | 9:00 AM daily | Day 5 | Phase 1: Modern React & TS | 0 | 0 | 2026-12-31 | Jan 1, 9:00 AM |
+| React + Next.js | `⚛️ [REACT-NEXT]` | 9:00 AM daily | Day 6 | Phase 1: Modern React & TS | 0 | 0 | 2027-01-01 | Jan 2, 9:00 AM |
 | Coveo | `🔎 [COVEO]` | 1:00 PM daily | Day 5 | Phase 1: Platform Foundations | 0 | 0 | 2026-12-31 | Jan 1, 1:00 PM |
 | LeetCode (TypeScript) | `🧠 [LEETCODE]` | 7:00 PM daily | Day 6 | Phase 1: Arrays & Hashing | 0 | 0 | 2026-12-31 | Jan 1, 7:00 PM |
 
@@ -83,6 +83,7 @@ flowchart LR
 
 | Date (IST) | Track | Day | Topic / Problem | Status | Micro-Project | Quick Check | Key Takeaway / Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 2027-01-01 | `⚛️ [REACT-NEXT]` | Day 6 | Lifting State, Controlled Inputs & Refs | 🆕 Delivered | `SyncedToolbar` + `QuickSubscribe` (`FormData`) | Pending | React 19 `ref` prop, init `""`, & `useRef` != re-render |
 | 2027-01-01 | `☁️ [AWS]` | Day 6 | AWS CLI v2 Mastery: `aws login`, Profiles & Safe Querying | 🆕 Delivered | Read-only `lab` profile + JMESPath query | Pending | `aws login` temp creds (no static keys); env vars > `--profile` |
 | 2026-12-31 | `🧠 [LEETCODE]` | Day 6 | Longest Consecutive Sequence (LC #128) — Arrays & Hashing (Medium) | 🆕 Delivered | Return actual sequence (`bestStart`) twist | Pending | Iterate `numSet` + `!has(n - 1)` start filter in O(n) |
 | 2026-12-31 | `🔎 [COVEO]` | Day 5 | Document-Level Security: Early vs Late Binding | 🆕 Delivered | TS ACL identity cache simulator + token Q&A | Pending | Early binding + Search Token `userIds`; filters != security |
