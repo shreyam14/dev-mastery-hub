@@ -350,6 +350,80 @@
   <script id="lessons-data" type="application/json">
 [
   {
+    "id": "react-day-6",
+    "track": "react",
+    "day": 6,
+    "phase": "Phase 1 · Modern React & TS Foundations",
+    "date": "2027-01-01",
+    "readTime": "5 min",
+    "level": "Intermediate",
+    "cost": "",
+    "title": "Lifting State, Controlled Inputs & Refs",
+    "subtitle": "Keep siblings in sync by lifting state, initialize controlled inputs safely, and use React 19 `ref` props without extra renders.",
+    "nextUp": "Tomorrow (9:00 AM IST): Day 7 — Weekly Combo Micro-Project & Debugging Drill",
+    "sections": [
+      {
+        "heading": "Yesterday's Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Day 5 Quick Check Answer:** Replace both effects with **2 lines**: (1) `const fullName = `${first} ${last}`;` (derived during render) and (2) `<BioEditor key={user.id} user={user} />` (resets draft state cleanly whenever `user.id` changes)."
+      },
+      {
+        "heading": "Why This Matters",
+        "type": "markdown",
+        "body": "Half of everyday UI bugs come from picking the wrong owner for data: two siblings drifting out of sync because state wasn't lifted, inputs locking up or spamming React warnings, or storing a `setTimeout` ID in `useState` and wondering why renders double.\n\nMastering **lifted state**, **controlled vs uncontrolled inputs**, and **`useRef`** gives you crisp, predictable data flow across every form and interactive widget."
+      },
+      {
+        "heading": "Core Concepts (Plus Classic Gotcha)",
+        "type": "markdown",
+        "body": "1. **Lift State Up (Single Source of Truth)** — When two siblings share data (`FilterBar` + `ResultsList`, or accordion panels where only one opens), move `useState` up to their **closest common parent** and pass `value` + `onChange` down.\n2. **Controlled vs Uncontrolled Inputs** — **Controlled:** React owns `value` + `onChange` (great for instant validation, search-as-you-type, formatting). **Uncontrolled:** The DOM owns the value; read it on submit via `new FormData(event.currentTarget)` or a `ref` (zero re-renders per keystroke!).\n3. **`useRef` = Silent Persistence** — Two valid uses: **(a)** DOM handles (`inputRef.current?.focus()`), **(b)** mutable non-UI values like timer IDs or previous props. Mutating `ref.current` **never** triggers a re-render. *(React 19 bonus: function components now receive `ref` as a **regular prop** — no more `forwardRef` wrapper!)*\n\n> **Classic Gotcha:** Initializing text state as `useState<string>()` leaves `value={undefined}` (**uncontrolled**), then typing sets it to a string (**controlled**) — triggering React's *\"changing an uncontrolled input to be controlled\"* warning! Always default text inputs to `\"\"`."
+      },
+      {
+        "heading": "Mini Code Snippet — Lifted State + React 19 `ref` Prop",
+        "type": "code",
+        "lang": "tsx",
+        "body": "import { useRef, useState, type Ref } from \"react\";\n\n// React 19: accept `ref` directly as a prop (no forwardRef needed!)\nfunction SearchBox({ value, onChange, ref }: {\n  value: string;\n  onChange: (next: string) => void;\n  ref?: Ref<HTMLInputElement>;\n}) {\n  return (\n    <input\n      ref={ref}\n      value={value} // always controlled (initialized to \"\")\n      onChange={(e) => onChange(e.target.value)}\n      placeholder=\"Search...\"\n    />\n  );\n}\n\nexport function SearchPage() {\n  const [query, setQuery] = useState(\"\"); // lifted to shared parent\n  const inputRef = useRef<HTMLInputElement>(null);\n\n  function handleReset() {\n    setQuery(\"\");\n    inputRef.current?.focus(); // DOM action without re-rendering\n  }\n\n  return (\n    <>\n      <SearchBox ref={inputRef} value={query} onChange={setQuery} />\n      <button onClick={handleReset}>Clear & Focus</button>\n      <p>Showing results for: {query || \"all\"}</p>\n    </>\n  );\n}"
+      },
+      {
+        "heading": "Micro-Project (5–10 Min Hands-On)",
+        "type": "markdown",
+        "body": "Build a tiny **`SyncedToolbar`** + **`QuickSubscribe`** pair:\n\n1. Create a parent component holding lifted `query` (`useState(\"\")`) and `activeTab` (`useState<\"docs\" | \"videos\">(\"docs\")`).\n2. Pass `ref` directly as a prop (React 19 style) to `<SearchBox />`. Listen for the `/` key on `window` (inside `useEffect` with cleanup!) and call `inputRef.current?.focus()`.\n3. Add a **Clear** button that resets `query` to `\"\"` and focuses the input.\n4. Beside it, build an **uncontrolled** `<QuickSubscribe />` form that reads `email` via `new FormData(e.currentTarget).get(\"email\")` on submit — verify typing inside it prints **0** component re-renders!"
+      },
+      {
+        "heading": "Quick Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "Spot the two bugs: **(1)** `const [name, setName] = useState<string>();` passed to `<input value={name} onChange={e => setName(e.target.value)} />`, and **(2)** `const countRef = useRef(0); return <button onClick={() => countRef.current++}>{countRef.current}</button>;`. **Why does (1) warn and why does (2) stay stuck at `0`?** Reply `\"done\"`, your answer, or a doubt!"
+      }
+    ],
+    "qa": [
+      {
+        "question": "How do I type useRef cleanly in TypeScript (DOM ref vs mutable timer ref) — and avoid null crashes?",
+        "answer": "Always type a **DOM ref** as `useRef<HTMLInputElement>(null)` — React keeps `.current` typed as `HTMLInputElement | null` and mounts/unmounts it automatically. Type a **mutable value** like a timer ID as `useRef<ReturnType<typeof setTimeout> | null>(null)` so it works identically in both browser (`number`) and Node/Vitest (`Timeout`) environments! In React 19, you can also return a **cleanup function** directly from a callback ref.",
+        "example": "Debounce search input without fighting `NodeJS.Timeout` vs `number` type errors, and clear the timer safely on unmount.",
+        "lang": "tsx",
+        "code": "import { useRef } from \"react\";\n\nexport function DebouncedNote({ onSave }: { onSave: (text: string) => void }) {\n  // Works in both DOM (number) and Node/Vitest (Timeout)\n  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);\n\n  function handleChange(value: string) {\n    if (timerRef.current !== null) clearTimeout(timerRef.current);\n    timerRef.current = setTimeout(() => onSave(value), 300);\n  }\n\n  // React 19 callback ref cleanup (auto-clears timer when unmounted!)\n  const inputCallbackRef = (el: HTMLInputElement | null) => {\n    el?.focus();\n    return () => {\n      if (timerRef.current !== null) clearTimeout(timerRef.current);\n    };\n  };\n\n  return <input ref={inputCallbackRef} onChange={(e) => handleChange(e.target.value)} />;\n}",
+        "steps": [
+          "1. Use `useRef<HTMLInputElement>(null)` for DOM nodes and guard with optional chaining (`inputRef.current?.focus()`).",
+          "2. Use `ReturnType<typeof setTimeout> | null` for timers so TypeScript stays portable across browser & test runners.",
+          "3. Never read or write `ref.current` inside JSX to drive visible UI — if changing it should repaint the screen, use `useState`."
+        ]
+      },
+      {
+        "question": "When should I skip controlled useState inputs and use FormData instead?",
+        "answer": "If you only care about form values **when the user hits Submit** (login, signup, contact, settings forms), uncontrolled inputs + `FormData` cut out 5–10 `useState` hooks and eliminate re-rendering the entire form on every single keystroke! Keep inputs **controlled** when you need live feedback (character counters, search-as-you-type, cross-field masking, or disabling buttons dynamically).",
+        "example": "A 3-field signup form reads `email` and `role` cleanly inside `onSubmit` (or a React 19 Form `action`) with zero per-keystroke state.",
+        "lang": "tsx",
+        "code": "export function SignupForm() {\n  function handleAction(formData: FormData) {\n    const email = String(formData.get(\"email\") ?? \"\").trim();\n    const role = String(formData.get(\"role\") ?? \"dev\");\n    console.log({ email, role });\n  }\n\n  // React 19 supports passing a function directly to <form action={...}>\n  return (\n    <form action={handleAction}>\n      <input name=\"email\" type=\"email\" defaultValue=\"\" required />\n      <select name=\"role\" defaultValue=\"dev\">\n        <option value=\"dev\">Developer</option>\n        <option value=\"lead\">Tech Lead</option>\n      </select>\n      <button type=\"submit\">Join</button>\n    </form>\n  );\n}",
+        "steps": [
+          "1. Give every input a `name` attribute and use `defaultValue` (not `value`).",
+          "2. In React 19, pass a function to `<form action={handleAction}>` — React automatically prevents full-page reload and resets uncontrolled fields on completion!",
+          "3. Validate the parsed `FormData` object with a schema library like **Zod** before calling your API or Server Action."
+        ]
+      }
+    ]
+  },
+  {
     "id": "aws-day-6",
     "track": "aws",
     "day": 6,
