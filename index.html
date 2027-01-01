@@ -350,6 +350,88 @@
   <script id="lessons-data" type="application/json">
 [
   {
+    "id": "aws-day-6",
+    "track": "aws",
+    "day": 6,
+    "phase": "Phase 1 · Foundations & IAM",
+    "date": "2027-01-01",
+    "readTime": "5 min",
+    "level": "Beginner",
+    "cost": "$0 Free Tier",
+    "title": "AWS CLI v2 Mastery: aws login, Profiles & Safe Querying",
+    "subtitle": "Ditch static access keys with browser-based `aws login`, isolate accounts with `--profile`, and query cleanly with JMESPath.",
+    "nextUp": "Tomorrow (8:00 AM IST): Day 7 — Weekly Combo Micro-Project & Phase 1 Revision Drill",
+    "sections": [
+      {
+        "heading": "Yesterday's Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Day 5 Shared Responsibility Answer:** **(1)** EC2 Linux kernel flaw → **YOU** (guest OS inside IaaS). **(2)** Underlying hypervisor bug → **AWS** (*Security of the Cloud*). **(3)** RDS PostgreSQL minor engine patch → **AWS** (managed DB engine; you just pick maintenance windows / major version upgrades)."
+      },
+      {
+        "heading": "Why This Matters",
+        "type": "markdown",
+        "body": "Clicking through the AWS Console works on Day 1 — but breaks down the moment you audit 20 resources, switch environments, or automate builds. Worse, older tutorials tell you to run `aws configure` and leave **permanent `AKIA...` keys** sitting in plaintext in `~/.aws/credentials`.\n\nModern **AWS CLI v2 (`>= 2.32.0`)** replaces static keys with **`aws login`**, giving you short-lived, auto-refreshing browser-based credentials — zero long-lived secrets on your laptop."
+      },
+      {
+        "heading": "Core Concepts (Plus Classic Gotcha)",
+        "type": "markdown",
+        "body": "1. **`aws login` (Recommended Local Auth)** — Opens your browser to sign in with your normal console session (root, IAM user, or federated identity) and stores temporary credentials refreshed automatically every 15 minutes for up to **12 hours**. IAM users need the **`SignInLocalDevelopmentAccess`** managed policy attached. (Teams using IAM Identity Center use `aws sso login` instead.)\n\n2. **Named Profiles (`--profile`)** — Keep `sandbox`, `readonly`, and `prod` isolated inside `~/.aws/config` instead of overwriting `[default]`. Set `AWS_PROFILE=lab` per terminal tab or pass `--profile lab` on risky commands.\n\n3. **Safe Querying Flags** — Combine `--query` (JMESPath filtering on the client), `--output table|text|json`, and **`--no-cli-pager`** (stops scripts from pausing inside `less`).\n\n> **Classic Gotcha (Credential Precedence):** Environment variables (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`) **beat** `~/.aws/config` and `--profile`! If a command hits the wrong AWS account even though you passed `--profile`, check `env | grep ^AWS_`."
+      },
+      {
+        "heading": "Cheat Sheet — Modern AWS CLI Workflow",
+        "type": "code",
+        "lang": "bash",
+        "body": "# 1) Check AWS CLI version (need >= 2.32.0 for aws login)\naws --version\n\n# 2) Sign in without permanent access keys (named profile)\naws login --profile lab --region ap-south-1\n\n# 3) Always confirm WHO you are before mutating anything\naws sts get-caller-identity --profile lab --no-cli-pager\n\n# 4) Clean JMESPath query + table output\naws ec2 describe-regions --profile lab \\\n  --query \"Regions[].{Name:RegionName,Endpoint:Endpoint}\" \\\n  --output table --no-cli-pager\n\n# 5) Credential precedence (top wins):\n#    CLI env vars (AWS_ACCESS_KEY_ID...) > --profile > ~/.aws/config > instance/task role\n\n# 6) End session cleanly\naws logout --profile lab"
+      },
+      {
+        "heading": "Micro-Project (Step-by-Step · $0 Free Tier)",
+        "type": "markdown",
+        "body": "Read-only CLI mastery lab — **zero AWS resources created**:\n\n1. Check `aws --version` (update to CLI v2 `>= 2.32.0` if older).\n2. Verify your IAM user/group has **`SignInLocalDevelopmentAccess`** attached (see Q&A below for exact Console + CLI steps).\n3. Run `aws login --profile lab` and complete browser sign-in.\n4. Run `aws sts get-caller-identity --profile lab` and confirm you see your IAM user/role ARN (never root!).\n5. Run `aws ec2 describe-regions --profile lab --query \"Regions[].RegionName\" --output table --no-cli-pager` to practice JMESPath + table formatting.\n6. Test `env | grep ^AWS_` to make sure no stale env vars override your named profile."
+      },
+      {
+        "heading": "Cleanup ($0 Safety)",
+        "type": "callout",
+        "tone": "success",
+        "body": "**$0 — Zero AWS resources created!** Simply run `aws logout --profile lab` (or `aws logout --all`) to revoke your local cached session tokens when you finish practicing."
+      },
+      {
+        "heading": "Quick Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "You run `aws s3 ls --profile readonly` and get surprising results from a **different AWS account** — even though `~/.aws/config` looks completely right. **Why can `--profile readonly` be silently ignored, and what 2 commands quickly prove and fix it?** Reply `\"done\"`, your answer, or a doubt!"
+      }
+    ],
+    "qa": [
+      {
+        "question": "Step-by-step (Console + AWS CLI): Enable aws login for your IAM user, configure defaults, verify, and log out",
+        "answer": "Non-root IAM users need the AWS-managed policy **`SignInLocalDevelopmentAccess`** before `aws login` works. Once attached, you authenticate entirely through the browser and store clean regional/output defaults inside `~/.aws/config`.",
+        "example": "Set up a reusable `lab` profile in `ap-south-1` with JSON/table formatting and pager disabled, verify identity, and clean up the session.",
+        "lang": "bash",
+        "code": "# --- Option A: AWS Console ---\n# IAM -> Users -> daily-admin (or Groups -> Admins)\n# -> Add permissions -> Attach policies directly -> SignInLocalDevelopmentAccess\n\n# --- Option B: AWS CLI (if already signed in as admin) ---\naws iam attach-group-policy \\\n  --group-name Admins \\\n  --policy-arn arn:aws:iam::aws:policy/SignInLocalDevelopmentAccess\n\n# 1) Browser sign-in for named profile \"lab\"\naws login --profile lab --region ap-south-1\n\n# 2) Optional quality-of-life defaults inside ~/.aws/config\naws configure set cli_pager \"\" --profile lab\naws configure set output table --profile lab\n\n# 3) Verify active identity & region (read-only)\naws sts get-caller-identity --profile lab\naws configure list --profile lab\n\n# 4) Verify ~/.aws/config shows login_session (NO secret access key!)\ncat ~/.aws/config\n\n# 5) Sign out cleanly when done\naws logout --profile lab",
+        "steps": [
+          "1. Attach **`SignInLocalDevelopmentAccess`** to your `Admins` group or `daily-admin` IAM user (never use root for daily CLI work).",
+          "2. Run `aws login --profile lab --region ap-south-1` and approve the session in your browser.",
+          "3. Disable the blocking pager (`cli_pager \"\"`) so automated outputs never stall waiting for `q`.",
+          "4. Run `aws configure list --profile lab` to verify the source shows `login` (temporary credentials), NOT `env` or static keys.",
+          "5. Finish with `aws logout --profile lab` (zero AWS resources left running, `$0`)."
+        ]
+      },
+      {
+        "question": "How do I use aws login on a headless SSH server/WSL — or with tools that don't yet support login sessions?",
+        "answer": "Two built-in flags solve both cases: (1) On a remote machine without a browser, pass **`aws login --remote`** to authenticate cross-device from your laptop/phone. (2) For older SDKs/Terraform/tools that only understand standard credential outputs, point a companion profile's **`credential_process`** at `aws configure export-credentials --profile lab --format process`.",
+        "example": "Expose your `lab` login session safely to any CLI tool or SDK that calls `credential_process`, without ever writing static access keys to disk.",
+        "lang": "bash",
+        "code": "# Cross-device sign-in (SSH box / container / headless Linux)\naws login --profile lab --remote\n\n# ~/.aws/config snippet for older tools via credential_process\n# [profile lab]\n# login_session = arn:aws:iam::123456789012:user/daily-admin\n# region = ap-south-1\n#\n# [profile lab-compat]\n# credential_process = aws configure export-credentials --profile lab --format process\n# region = ap-south-1\n\n# Test the companion profile\naws sts get-caller-identity --profile lab-compat",
+        "steps": [
+          "1. Use `aws login --profile lab --remote` when your terminal cannot launch a local browser.",
+          "2. Add a `[profile lab-compat]` block using `credential_process` only if a legacy SDK doesn't natively read `login_session`.",
+          "3. Never commit `~/.aws/` files to Git — they hold your profile ARNs and local session metadata."
+        ]
+      }
+    ]
+  },
+  {
     "id": "leetcode-day-6",
     "track": "leetcode",
     "day": 6,
