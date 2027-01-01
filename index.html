@@ -350,6 +350,83 @@
   <script id="lessons-data" type="application/json">
 [
   {
+    "id": "coveo-day-6",
+    "track": "coveo",
+    "day": 6,
+    "phase": "Phase 1 · Platform Foundations",
+    "date": "2027-01-01",
+    "readTime": "5 min",
+    "level": "Beginner",
+    "cost": "",
+    "title": "Log Browser, debug=true & Relevance Debugging",
+    "subtitle": "Stop guessing why a result is missing or outranked — separate indexing bugs (Log Browser) from query-time bugs (`executionReport`).",
+    "nextUp": "Tomorrow (1:00 PM IST): Day 7 — Weekly Combo Micro-Project & Relevance Debugging Drill",
+    "sections": [
+      {
+        "heading": "Yesterday's Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Day 5 Quick Check Answer:** A `SHARED` source behind `NOT @source==\"HR_Docs\"` leaks via **other pipelines**, direct API calls, or ART models that ignore `aq`. Fix it properly with **(1) secured source/item-level permissions** (early binding) and **(2) server-minted Search Tokens** carrying verified `userIds` + a pinned `searchHub`."
+      },
+      {
+        "heading": "Why This Matters",
+        "type": "markdown",
+        "body": "Every search engineer gets the same Slack DM: *\"Why isn't this PDF showing up — and why is a 2022 blog post ranked #1?\"*\n\nCoveo splits debugging cleanly into **two worlds**: **index-time** (*did the item make it in with the right fields and permissions?*) and **query-time** (*which pipeline, filters, and ranking rules shaped this response?*). Knowing which tool to open first turns a 2-hour mystery into a 2-minute fix."
+      },
+      {
+        "heading": "Core Concepts (Plus Classic Gotcha)",
+        "type": "markdown",
+        "body": "1. **Index-Time → Log Browser & Content Browser** — Use **Log Browser** (`Content → Log Browser`) to trace each item's indexing pipeline stages (Crawl → Conversion → Mapping → IPE → Index) and catch failed fetches or rejected docs. Use **Content Browser** to inspect the exact indexed field values and **Permissions** tab.\n\n2. **Query-Time → `debug=true` on `/rest/search/v2`** — Passing `debug: true` (or appending `&debug=true` in supported UIs) enriches the JSON response with:\n   - `pipeline`: confirms **which** Query Pipeline actually ran.\n   - `executionReport.children`: shows every rule/feature that fired (overrides, filters, thesaurus, ML).\n   - `rankingExpressions` & `results[].rankingInfo`: exact QRE boosts, term weights, and `isTopResult: true` flags for Featured Results.\n\n3. **Relevance Inspector** — Visual Query Journey in Admin Console (in **Coveo Atomic**, hold `Alt`/`Option` + double-click any element to jump straight there!).\n\n> **Classic Gotcha:** Leaving `debug: true` hardcoded in production bloats every JSON payload with `executionReport` + `rankingInfo` and can **leak internal pipeline rule logic** to curious end users in DevTools. Gate it strictly to dev/admin testing!"
+      },
+      {
+        "heading": "Mini Snippet — `/rest/search/v2?debug=true` Response Fragment",
+        "type": "code",
+        "lang": "json",
+        "body": "{\n  \"pipeline\": \"DocsPortalPipeline\",\n  \"totalCount\": 14,\n  \"rankingExpressions\": [\n    { \"expression\": \"@source==\\\"OfficialDocs\\\"\", \"modifier\": 150 }\n  ],\n  \"executionReport\": {\n    \"children\": [\n      { \"name\": \"ApplyQueryParamOverrideFeature\", \"applied\": [] },\n      { \"name\": \"ResolveContextFeature\", \"result\": \"ok\" }\n    ]\n  },\n  \"results\": [\n    {\n      \"title\": \"SSO Setup Guide\",\n      \"isTopResult\": true,\n      \"rankingInfo\": \"Document weights: QRE=150, Title=82, Quality=50\"\n    }\n  ]\n}"
+      },
+      {
+        "heading": "Micro-Project (5–10 Min — Local TS Lab)",
+        "type": "markdown",
+        "body": "No paid Coveo org needed! Write a compact **`diagnoseSearchResponse(res)`** triage helper in TypeScript (`npx tsx` or browser console):\n\n1. Paste the JSON fragment above (plus 1 extra result with `isTopResult: false` and a high QRE modifier like `modifier: 500`).\n2. Print a 4-line summary: **Routed pipeline**, **Total hits**, **Featured (`isTopResult`) titles**, and **Active `executionReport` step names**.\n3. Add an automated warning check: if any `rankingExpressions[]` entry has `Math.abs(modifier) >= 250`, print a `\"⚠️ High QRE modifier — verify it isn't hijacking exact matches!\"` alert.\n4. Run it locally and confirm both normal and high-QRE warnings fire cleanly."
+      },
+      {
+        "heading": "Quick Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "A PM pings you: *\"We uploaded `2027-Pricing.pdf` 20 minutes ago and searching `pricing` returns nothing!\"* **In what exact order do you check (a) `Log Browser`, (b) `Content Browser`, and (c) `debug=true` / `Relevance Inspector` — and what does each one prove?** Reply `\"done\"`, your answer, or a doubt!"
+      }
+    ],
+    "qa": [
+      {
+        "question": "Step-by-step: How do I safely toggle debug=true in a React/Next.js + Coveo Search API app without exposing rules in production?",
+        "answer": "Compute `enableDebug` strictly from a server-verified condition (`process.env.NODE_ENV !== \"production\"` OR an authenticated internal admin role) — never turn it on blindly for all visitors. When enabled, pass `debug: true` inside the Search API request (or `?debug=true` on the query string) and log a compact triage summary in the browser console.",
+        "example": "A Next.js helper sends `debug: true` only for local dev or verified internal engineers, printing the routed `pipeline`, `rankingExpressions`, and `isTopResult` items in DevTools.",
+        "lang": "ts",
+        "code": "// lib/coveo-debug.ts\nexport type CoveoDebugResponse = {\n  pipeline?: string;\n  totalCount: number;\n  rankingExpressions?: { expression: string; modifier: number }[];\n  executionReport?: { children?: { name: string }[] };\n  results: { title: string; isTopResult?: boolean; rankingInfo?: string }[];\n};\n\nexport async function runCoveoQuery(opts: {\n  orgId: string;\n  searchToken: string;\n  q: string;\n  isAdminDebugger: boolean; // set server-side from session OR non-prod flag\n}) {\n  const debug = opts.isAdminDebugger;\n  const res = await fetch(`https://${opts.orgId}.org.coveo.com/rest/search/v2`, {\n    method: \"POST\",\n    headers: {\n      Authorization: `Bearer ${opts.searchToken}`,\n      \"Content-Type\": \"application/json\",\n    },\n    body: JSON.stringify({ q: opts.q, debug }),\n  });\n\n  const data: CoveoDebugResponse = await res.json();\n  if (debug) {\n    console.info(\"[Coveo Debug]\", {\n      pipeline: data.pipeline,\n      totalCount: data.totalCount,\n      featured: data.results.filter((r) => r.isTopResult).map((r) => r.title),\n      qres: data.rankingExpressions ?? [],\n      steps: data.executionReport?.children?.map((c) => c.name) ?? [],\n    });\n  }\n  return data;\n}",
+        "steps": [
+          "1. Derive `isAdminDebugger` from your server session (or `NODE_ENV !== \"production\"`) — never from an unchecked public URL param in prod.",
+          "2. Run the query and open DevTools → **Network** → `/rest/search/v2` → **Preview** (or read the `[Coveo Debug]` console object).",
+          "3. Confirm `pipeline` matches your expected Query Pipeline (fixes 50% of \"my rule didn't fire\" bugs instantly!).",
+          "4. Check `executionReport.children` to verify whether your filter, trigger, or override rule executed.",
+          "5. For deeper visual traces, open Admin Console → **Relevance Inspector** (or hold `Alt`/`Option` + double-click in Atomic UI)."
+        ]
+      },
+      {
+        "question": "A QRE rule is pushing the wrong brand to #1 — how do I spot and fix it using rankingInfo?",
+        "answer": "Overly broad Query Ranking Expressions (QREs) silently hijack unrelated queries! For example, boosting `@brand==\"ACME\"` whenever the query contains `\"screen\"` pushes ACME ahead of Globex even when a shopper searches **`globex computer screen`**. Inspect `rankingExpressions` and the result's `rankingInfo` (`QRE` weight) to catch the runaway modifier.",
+        "example": "User searches `globex computer screen`. `rankingInfo` shows ACME received `QRE: +250` while Globex matched the brand name cleanly — pushing ACME wrongly to #1.",
+        "lang": "json",
+        "code": "// Inspect in DevTools Preview tab under rankingExpressions:\n{\n  \"expression\": \"@brand==\\\"ACME\\\"\",\n  \"modifier\": 250,\n  \"condition\": \"query contains 'screen'\" // <-- TOO broad! Fires on competitor names\n}",
+        "steps": [
+          "1. Open `/rest/search/v2` Preview with `debug=true` and expand `rankingExpressions` + the boosted item's `rankingInfo`.",
+          "2. Confirm whether the QRE's `modifier` outweighs normal Title/Keyword relevance.",
+          "3. Tighten the pipeline condition (e.g., exclude competitor brand terms, or use a lower modifier like `+50` instead of `+250` so relevance still wins).",
+          "4. Re-test in **Relevance Inspector** to verify Globex returns to #1."
+        ]
+      }
+    ]
+  },
+  {
     "id": "react-day-6",
     "track": "react",
     "day": 6,
