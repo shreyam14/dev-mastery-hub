@@ -17,7 +17,7 @@
 | AWS Master Engineer | `☁️ [AWS]` | 8:00 AM daily | Day 7 | Phase 1: Foundations | 0 | 0 | 2027-01-02 | Jan 3, 8:00 AM |
 | React + Next.js | `⚛️ [REACT-NEXT]` | 9:00 AM daily | Day 7 | Phase 1: Modern React & TS | 0 | 0 | 2027-01-02 | Jan 3, 9:00 AM |
 | Coveo | `🔎 [COVEO]` | 1:00 PM daily | Day 7 | Phase 1: Platform Foundations | 0 | 0 | 2027-01-02 | Jan 3, 1:00 PM |
-| LeetCode (TypeScript) | `🧠 [LEETCODE]` | 7:00 PM daily | Day 7 | Phase 1: Arrays & Hashing | 0 | 0 | 2027-01-01 | Jan 2, 7:00 PM |
+| LeetCode (TypeScript) | `🧠 [LEETCODE]` | 7:00 PM daily | Day 8 | Phase 1: Two Pointers | 0 | 0 | 2027-01-02 | Jan 3, 7:00 PM |
 
 ---
 
@@ -83,6 +83,7 @@ flowchart LR
 
 | Date (IST) | Track | Day | Topic / Problem | Status | Micro-Project | Quick Check | Key Takeaway / Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 2027-01-02 | `🧠 [LEETCODE]` | Day 8 | Valid Palindrome (LC #125) — Two Pointers (Easy) | 🆕 Delivered | 1-deletion twist (LC #680) | Pending | Opposite-ends `charCodeAt` two pointers in O(n) / O(1) |
 | 2027-01-02 | `🔎 [COVEO]` | Day 7 | Week 1 Combo Drill: Debug the 4-Bug Docs Portal | 🆕 Delivered | TS `auditCoveoRequest` preflight validator | Pending | Schema, pipeline order, `freezeCurrentValues` & early binding |
 | 2027-01-02 | `⚛️ [REACT-NEXT]` | Day 7 | Week 1 Combo Lab: Fix the 4-Bug `TaskBoard` | 🆕 Delivered | Generic `TaskBoard<T>` zero-effect refactor | Pending | Spot uncontrolled init, mutation, redundant effect & missing `key` |
 | 2027-01-02 | `☁️ [AWS]` | Day 7 | Week 1 Combo Lab: `$0` Account Hardening Audit | 🆕 Delivered | Read-only `week1-audit.sh` script | Pending | Chain STS, IAM summary, Access Analyzer & Budgets at `$0` |
@@ -133,7 +134,7 @@ flowchart LR
 | Pattern | Easy | Medium | Hard | Confidence (1–5) | Last Problem |
 | :--- | :---: | :---: | :---: | :---: | :--- |
 | Arrays & Hashing | 0 | 0 | 0 | — | Subarray Sum Equals K (LC #560) *(pending)* |
-| Two Pointers | 0 | 0 | 0 | — | — |
+| Two Pointers | 0 | 0 | 0 | — | Valid Palindrome (LC #125) *(pending)* |
 | Sliding Window | 0 | 0 | 0 | — | — |
 | Stack / Monotonic Stack | 0 | 0 | 0 | — | — |
 | Binary Search | 0 | 0 | 0 | — | — |
