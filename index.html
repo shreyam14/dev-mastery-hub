@@ -350,6 +350,90 @@
   <script id="lessons-data" type="application/json">
 [
   {
+    "id": "leetcode-day-8",
+    "track": "leetcode",
+    "day": 8,
+    "phase": "Phase 1 · Two Pointers",
+    "date": "2027-01-02",
+    "readTime": "5 min",
+    "level": "Easy",
+    "cost": "",
+    "title": "Valid Palindrome (LC #125)",
+    "subtitle": "Skip regex copies — converge `left` and `right` pointers inward with `charCodeAt` checks for O(n) time and O(1) space.",
+    "nextUp": "Tomorrow (7:00 PM IST): Day 9 — Two Sum II (LC #167) · Sorted Two Pointers",
+    "sections": [
+      {
+        "heading": "Yesterday's Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Day 7 Twist Answer:** `subarraySum([0, 0, 0], 0)` returns **`6`**. Because `seen` starts as `{ 0 => 1 }`, each `0` adds `1 + 2 + 3 = 6` valid contiguous subarrays (3 of length 1, 2 of length 2, and 1 of length 3)."
+      },
+      {
+        "heading": "The Problem",
+        "type": "markdown",
+        "body": "Given a string `s`, return `true` if it reads the same forward and backward after converting uppercase letters to lowercase and **ignoring all non-alphanumeric characters** (keep only letters `a–z` and digits `0–9`).\n\n- **Example:** `s = \"A man, a plan, a canal: Panama\"` → **`true`** (`\"race a car\"` → **`false`**)\n- **Constraints:** `1 <= s.length <= 2 * 10^5`, printable ASCII characters."
+      },
+      {
+        "heading": "Pattern Trigger — The Aha!",
+        "type": "markdown",
+        "body": "Cleaning with `s.toLowerCase().replace(/[^a-z0-9]/g, \"\")` and reversing allocates **multiple `O(n)` string copies**.\n\n**The interview cue:** *\"Compare elements symmetrically from both ends while skipping noise\"* screams **Opposite-Ends Two Pointers**:\n\nPlace `left = 0` and `right = s.length - 1`. Advance whichever pointer sits on punctuation/spaces, compare lowercased alphanumeric characters, and stop at the very first mismatch → **`O(1)` extra space**!"
+      },
+      {
+        "heading": "Dry-Run Walkthrough",
+        "type": "markdown",
+        "body": "Trace `s = \"race a car\"` (`left = 0`, `right = 9`):\n- `0 ('r')` vs `9 ('r')` → match! `left=1, right=8`\n- `1 ('a')` vs `8 ('a')` → match! `left=2, right=7`\n- `2 ('c')` vs `7 ('c')` → match! `left=3, right=6`\n- `6 (' ')` is non-alphanumeric → skip (`right=5`, `'a'`)\n- `3 ('e')` vs `5 ('a')` → mismatch → return **`false`** ✅"
+      },
+      {
+        "heading": "Clean TypeScript Solution",
+        "type": "code",
+        "lang": "ts",
+        "body": "function isAlphaNum(code: number): boolean {\n  return (\n    (code >= 48 && code <= 57) || // 0-9\n    (code >= 65 && code <= 90) || // A-Z\n    (code >= 97 && code <= 122)   // a-z\n  );\n}\n\nfunction toLowerAscii(code: number): number {\n  return code >= 65 && code <= 90 ? code + 32 : code;\n}\n\nfunction isPalindrome(s: string): boolean {\n  let left = 0;\n  let right = s.length - 1;\n\n  while (left < right) {\n    while (left < right && !isAlphaNum(s.charCodeAt(left))) left++;\n    while (left < right && !isAlphaNum(s.charCodeAt(right))) right--;\n\n    if (toLowerAscii(s.charCodeAt(left)) !== toLowerAscii(s.charCodeAt(right))) {\n      return false;\n    }\n    left++;\n    right--;\n  }\n\n  return true;\n}"
+      },
+      {
+        "heading": "Complexity",
+        "type": "callout",
+        "tone": "success",
+        "body": "**Time:** `O(n)` — `left` and `right` together cross `s` at most once.  \n**Space:** `O(1)` auxiliary — zero regex buffers, zero copied or reversed strings."
+      },
+      {
+        "heading": "Pitfalls & Edge Cases",
+        "type": "markdown",
+        "body": "- **Omitting `left < right` in inner `while` loops:** On `\".,.\"` (all punctuation), pointers walk past array bounds and `charCodeAt` returns `NaN`!\n- **Forgetting digits `0–9`:** `\"0P\"` is **`false`**, not `true` (alphanumeric means letters **and** digits).\n- **Regex per character in hot loops:** `charCodeAt` integer comparisons avoid allocating 1-char strings and stay strictly ASCII-fast."
+      },
+      {
+        "heading": "5-Min Micro-Practice",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Twist (LC #680 preview):** Now you may **delete at most 1 character** from a lowercase string `s`. The moment `s[left] !== s[right]`, **which two sub-ranges must you check** (without allocating any substring)? Reply `\"done\"`, your approach, or a doubt!"
+      }
+    ],
+    "qa": [
+      {
+        "question": "Follow-up Twist: Valid Palindrome II (LC #680) — delete at most 1 character in O(n) / O(1)",
+        "answer": "Scan inward with `left` and `right` as usual. On the **very first mismatch** (`s[left] !== s[right]`), you have exactly one deletion budget: either skip `s[left]` (check `[left + 1, right]`) **OR** skip `s[right]` (check `[left, right - 1]`). If either remaining slice is a strict palindrome, return `true`!",
+        "example": "On `\"abca\"`: `0 ('a') === 3 ('a')` matches. At `1 ('b') !== 2 ('c')`, check `(2, 2)` (`\"c\"` → `true`) OR `(1, 1)` (`\"b\"` → `true`) → returns **`true`**.",
+        "lang": "ts",
+        "code": "function isRangePalindrome(s: string, left: number, right: number): boolean {\n  while (left < right) {\n    if (s[left] !== s[right]) return false;\n    left++;\n    right--;\n  }\n  return true;\n}\n\nfunction validPalindrome(s: string): boolean {\n  let left = 0;\n  let right = s.length - 1;\n\n  while (left < right) {\n    if (s[left] !== s[right]) {\n      return (\n        isRangePalindrome(s, left + 1, right) ||\n        isRangePalindrome(s, left, right - 1)\n      );\n    }\n    left++;\n    right--;\n  }\n  return true;\n}",
+        "steps": [
+          "1. Keep a tiny index-based helper `isRangePalindrome(s, left, right)` — never call `s.slice()`, which wastes `O(n)` memory.",
+          "2. Branch at most **once** on the first mismatch: skipping either `left` or `right` takes at most 2 linear checks, so total time stays strictly `O(n)`.",
+          "3. If the outer loop completes without a mismatch, return `true` (0 deletions needed)."
+        ]
+      },
+      {
+        "question": "Edge-case trace: \".,.\" and \"0P\" — plus why charCodeAt beats regex here",
+        "answer": "On **`\".,.\"`**: `left` walks `0 → 1 → 2` stopping because `left < right` (`2 < 2` is false). Both point at `'.'` → `toLowerAscii(46) === toLowerAscii(46)` → loop exits and returns **`true`** (empty cleaned string is a palindrome!). On **`\"0P\"`**: `48` (`'0'`) is alphanumeric and `80` (`'P'`) lowercases to `112` (`'p'`), so `48 !== 112` → returns **`false`**.",
+        "example": "Two quick tests every interviewer tries right after you finish coding.",
+        "lang": "ts",
+        "code": "// Quick sanity assertions:\n// isPalindrome(\".,.\") === true\n// isPalindrome(\"0P\")  === false\n// isPalindrome(\"A man, a plan, a canal: Panama\") === true\n// isPalindrome(\"race a car\") === false",
+        "steps": [
+          "1. Always verify `\".,.\"` (all noise), `\"0P\"` (digit + letter), and single-char `\"a\"`.",
+          "2. Note for Unicode interviews: if non-ASCII letters like `é` or emojis are allowed, clarify with the interviewer and switch to `/[\\p{L}\\p{N}]/u` or normalized code points."
+        ]
+      }
+    ]
+  },
+  {
     "id": "coveo-day-7",
     "track": "coveo",
     "day": 7,
