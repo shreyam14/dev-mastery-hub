@@ -350,6 +350,86 @@
   <script id="lessons-data" type="application/json">
 [
   {
+    "id": "aws-day-7",
+    "track": "aws",
+    "day": 7,
+    "phase": "Phase 1 · Weekly Combo & Revision Drill",
+    "date": "2027-01-02",
+    "readTime": "5 min",
+    "level": "Beginner",
+    "cost": "$0 Free Tier",
+    "title": "Week 1 Combo Lab: $0 Account Hardening Audit",
+    "subtitle": "Combine Days 1–6 into one read-only CLI security posture audit checking Root MFA, IAM keys, Access Analyzer & Budgets.",
+    "nextUp": "Tomorrow (8:00 AM IST): Day 8 — IAM Identity Center (SSO) & Multi-Account Foundations",
+    "sections": [
+      {
+        "heading": "Yesterday's Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Day 6 Quick Check Answer:** Environment variables (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`) take **higher precedence** than `--profile`. Prove it with `env | grep ^AWS_` (or `aws configure list --profile readonly`), and fix it with `unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN`."
+      },
+      {
+        "heading": "Why This Matters",
+        "type": "markdown",
+        "body": "Individual concepts click fast in isolation — real AWS engineering is **chaining them together**. In Week 1 you covered Global Infrastructure, `$0` Budgets, Root MFA, IAM Policies, Roles/STS, Shared Responsibility, Access Analyzer, and AWS CLI v2 (`aws login`).\n\nToday you run **one realistic Day-1 Security Audit** that Staff Cloud Engineers actually run whenever they inherit a new AWS account."
+      },
+      {
+        "heading": "Core Concepts — Week 1 Revision Map (Plus Gotcha)",
+        "type": "markdown",
+        "body": "- **Day 1:** Regions (data residency/latency) → AZs (fault isolation) → Edge (CloudFront/Route 53) + **Zero-Spend Budget**.\n- **Day 2:** Lock down **Root** with MFA; do daily work via IAM Groups/Users (never root!).\n- **Day 3:** **Explicit Deny > Explicit Allow > Implicit Deny**; S3 bucket ARN (`arn:aws:s3:::b`) vs object ARN (`arn:aws:s3:::b/*`).\n- **Day 4:** Prefer **IAM Roles + STS** (`ASIA...` temp creds) over long-lived `AKIA...` keys.\n- **Day 5:** **EC2 guest OS = YOU**, hypervisor/RDS engine = **AWS**; **External** Access Analyzer = **`$0`**, Unused/Internal = paid.\n- **Day 6:** Use **`aws login --profile lab`**, `--query`, `--output table`, and `--no-cli-pager`.\n\n> **Classic Gotcha:** Many learners forget **IAM is Global**, **Access Analyzer is Regional**, and **Budgets alarms require SNS/email confirmation** — verify *all three* in your audit!"
+      },
+      {
+        "heading": "Cheat Sheet — 3-Step Evaluation & Audit Flow",
+        "type": "code",
+        "lang": "bash",
+        "body": "Step 1: Identity check  -> aws sts get-caller-identity --profile lab  (NOT :root!)\nStep 2: IAM hygiene     -> Root MFA == 1, minimal users, zero stale AKIA keys\nStep 3: Cost & Exposure -> Budgets alert active + ONLY free ACCOUNT analyzer\n\n# IAM Policy Decision Tree:\n# Any Explicit Deny?  -> DENY\n# Any Explicit Allow? -> ALLOW\n# Otherwise           -> IMPLICIT DENY"
+      },
+      {
+        "heading": "Micro-Project — Week 1 Combo Audit ($0 Free Tier)",
+        "type": "markdown",
+        "body": "Run this **read-only** audit across your AWS account (**zero billable resources created**):\n\n1. **Authenticate safely** with `aws login --profile lab` (Day 6).\n2. **Verify non-root caller** via `aws sts get-caller-identity --profile lab` (Day 2 & 4).\n3. **Check Root MFA & IAM summary** via `aws iam get-account-summary --profile lab` — confirm `AccountMFAEnabled == 1` and `AccountAccessKeysPresent == 0` (Day 2).\n4. **Verify Access Analyzer billing safety** via `aws accessanalyzer list-analyzers --profile lab` — confirm zero paid `ACCOUNT_INTERNAL_ACCESS` / `ACCOUNT_UNUSED_ACCESS` analyzers exist (Day 5).\n5. **Confirm your `$0` Budget guardrail** via `aws budgets describe-budgets --account-id $ACCOUNT_ID --profile lab` (Day 1).\n6. Copy the full runnable script from **Q&A #1** below!"
+      },
+      {
+        "heading": "Cleanup ($0 Safety)",
+        "type": "callout",
+        "tone": "success",
+        "body": "**$0 — Zero new AWS resources created!** Finish by running `aws logout --profile lab`. Also review the **AWS $0 Cleanup Audit Log** in `README.md` to confirm whether you want to delete optional lab resources `lab-readonly-role` (Day 4) or keep/delete free `lab-external-audit` (Day 5)."
+      },
+      {
+        "heading": "Quick Check — 3-Question Week 1 Drill",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Score yourself `X/3` (answers tucked in Q&A #2):** **(1)** A role has `Allow s3:*`, `Deny s3:DeleteBucket`, and nothing for `ec2:*` — what happens to `DeleteBucket` and `RunInstances`? **(2)** Which key prefix auto-expires: `AKIA...` or `ASIA...`? **(3)** Which IAM Access Analyzer type is **`$0` always free**? Reply with your score, `\"done\"`, or a doubt!"
+      }
+    ],
+    "qa": [
+      {
+        "question": "Step-by-step (Console + AWS CLI): Run the complete Week 1 $0 Account Hardening Audit script",
+        "answer": "This read-only bash script validates identity, Root MFA, root access keys, regional Access Analyzer billing safety, and AWS Budgets in under 10 seconds — zero resources created, zero cost.",
+        "example": "Execute after `aws login --profile lab` to get a clean green/red checklist of your entire Phase 1 setup.",
+        "lang": "bash",
+        "code": "#!/usr/bin/env bash\nset -euo pipefail\nPROFILE=\"${1:-lab}\"\n\necho \"=== 1) Caller Identity (must NOT end in :root) ===\"\nACCOUNT_ID=$(aws sts get-caller-identity --profile \"$PROFILE\" --query Account --output text)\nARN=$(aws sts get-caller-identity --profile \"$PROFILE\" --query Arn --output text)\necho \"Account: $ACCOUNT_ID | Caller: $ARN\"\n\necho \"=== 2) IAM Summary (AccountMFAEnabled=1, AccountAccessKeysPresent=0) ===\"\naws iam get-account-summary --profile \"$PROFILE\" --no-cli-pager \\\n  --query \"SummaryMap.{RootMFA:AccountMFAEnabled,RootKeys:AccountAccessKeysPresent,Users:Users,Roles:Roles}\" \\\n  --output table\n\necho \"=== 3) Static Access Keys per IAM User ===\"\nfor U in $(aws iam list-users --profile \"$PROFILE\" --query \"Users[].UserName\" --output text); do\n  aws iam list-access-keys --user-name \"$U\" --profile \"$PROFILE\" --no-cli-pager \\\n    --query \"AccessKeyMetadata[].{User:UserName,KeyId:AccessKeyId,Status:Status}\" \\\n    --output table\ndone\n\necho \"=== 4) Access Analyzer Cost Check (only ACCOUNT = $0 free!) ===\"\naws accessanalyzer list-analyzers --profile \"$PROFILE\" --no-cli-pager \\\n  --query \"analyzers[].{Name:name,Type:type,Status:status}\" \\\n  --output table\n\necho \"=== 5) AWS Budgets Safety Net ===\"\naws budgets describe-budgets --account-id \"$ACCOUNT_ID\" --profile \"$PROFILE\" --no-cli-pager \\\n  --query \"Budgets[].{Name:BudgetName,Limit:BudgetLimit.Amount,Unit:BudgetLimit.Unit}\" \\\n  --output table\n\necho \"=== Done! Sign out cleanly: aws logout --profile $PROFILE ===\"",
+        "steps": [
+          "1. Save as `week1-audit.sh`, run `chmod +x week1-audit.sh`.",
+          "2. Authenticate with `aws login --profile lab` (or check Console: **IAM → Security recommendations** + **Billing → Budgets**).",
+          "3. Run `./week1-audit.sh lab` and confirm: `Caller` is NOT `:root`, `RootMFA = 1`, `RootKeys = 0`, zero paid analyzers, and your `$0` Budget appears.",
+          "4. Finish with `aws logout --profile lab` — no cleanup charges possible (`$0`)."
+        ]
+      },
+      {
+        "question": "Week 1 Drill Answer Key (1–3) + why s3:GetObject fails on arn:aws:s3:::my-bucket",
+        "answer": "**(1)** `s3:DeleteBucket` → **Explicit Deny** (always wins over Allow!). `ec2:RunInstances` → **Implicit Deny** (no Allow statement exists). **(2)** **`ASIA...`** auto-expires (issued by STS); **`AKIA...`** is a permanent IAM user key. **(3)** **External Access Analyzer** (`type: ACCOUNT`, plus policy validation & generation) is **`$0` always free**. And remember the S3 ARN rule: bucket-level actions (`s3:ListBucket`) need `arn:aws:s3:::my-bucket`, while object-level actions (`s3:GetObject`) need **`arn:aws:s3:::my-bucket/*`**!",
+        "example": "Putting only `arn:aws:s3:::my-bucket` on `s3:GetObject` returns `AccessDenied` because objects match the `/*` path.",
+        "lang": "json",
+        "code": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": \"s3:ListBucket\",\n      \"Resource\": \"arn:aws:s3:::my-lab-bucket\"\n    },\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::my-lab-bucket/*\"\n    }\n  ]\n}",
+        "steps": [
+          "1. Score 3/3? You're ready for Day 8 (IAM Identity Center & Multi-Account!).",
+          "2. Missed any item? Reply `\"review <topic>\"` in chat and I'll expand that exact lesson's `qa[]`."
+        ]
+      }
+    ]
+  },
+  {
     "id": "leetcode-day-7",
     "track": "leetcode",
     "day": 7,
