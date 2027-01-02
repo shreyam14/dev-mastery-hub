@@ -350,6 +350,80 @@
   <script id="lessons-data" type="application/json">
 [
   {
+    "id": "react-day-7",
+    "track": "react",
+    "day": 7,
+    "phase": "Phase 1 · Weekly Combo & Debugging Drill",
+    "date": "2027-01-02",
+    "readTime": "5 min",
+    "level": "Intermediate",
+    "cost": "",
+    "title": "Week 1 Combo Lab: Fix the 4-Bug TaskBoard",
+    "subtitle": "Combine Days 1–6 — spot 4 classic React + TS bugs inside one component and ship a clean generic, zero-effect TaskBoard.",
+    "nextUp": "Tomorrow (9:00 AM IST): Day 8 — Custom Hooks & Reusable Async Patterns",
+    "sections": [
+      {
+        "heading": "Yesterday's Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Day 6 Quick Check Answer:** **(1)** `useState<string>()` leaves `value={undefined}` (uncontrolled) until you type a character (controlled) → warning! Initialize with `useState(\"\")`. **(2)** Mutating `countRef.current++` **never schedules a re-render**, so the button stays stuck at `0` — use `useState(0)` for anything drawn on screen."
+      },
+      {
+        "heading": "Why This Matters",
+        "type": "markdown",
+        "body": "In real PR reviews, bugs never arrive labeled *\"Day 4 Immutability Issue\"*. They hide together inside ordinary components — silently skipping renders, flashing stale drafts, and triggering console warnings.\n\nToday pulls **Days 1–6** into a single **PR Review & Combo Build** so your reflexes fire automatically."
+      },
+      {
+        "heading": "Core Concepts — Week 1 Map (Plus Gotcha)",
+        "type": "markdown",
+        "body": "- **Day 1:** State is a snapshot per render; batch updates with functional updaters (`n => n + 1`).\n- **Day 2:** Compose with `children` slots and discriminated-union props.\n- **Day 3:** Type reusable lists/pickers with `<T extends { id: string }>` (`<T,>` in `.tsx`).\n- **Day 4:** Centralize transitions in `useReducer`; never mutate arrays (`.toSorted()`!).\n- **Day 5:** Compute derived values during render; reset state via `key`, not `useEffect`.\n- **Day 6:** Lift shared state up; init controlled inputs to `\"\"`; use React 19 `ref` props.\n\n> **Classic Combo Gotcha:** A component that *both* mirrors props into `useState` *and* mutates arrays inside a `useEffect` can look fine on initial mount yet break silently on the very first filter, sort, or user switch!"
+      },
+      {
+        "heading": "Mini Code Snippet — Spot All 4 Bugs!",
+        "type": "code",
+        "lang": "tsx",
+        "body": "function BuggyTaskBoard({ tasks }: { tasks: { id: string; title: string }[] }) {\n  const [query, setQuery] = useState<string>();            // Bug #1?\n  const [selectedId, setSelectedId] = useState(tasks[0]?.id ?? \"\");\n  const [visible, setVisible] = useState(tasks);           // Bug #2?\n\n  useEffect(() => {\n    const next = tasks\n      .filter((t) => t.title.includes(query ?? \"\"))\n      .sort((a, b) => a.title.localeCompare(b.title));\n    setVisible(next);\n  }, [tasks, query]);\n\n  function sortReverse() {\n    visible.reverse();                                     // Bug #3?\n    setVisible(visible);\n  }\n\n  return (\n    <>\n      <input value={query} onChange={(e) => setQuery(e.target.value)} />\n      <button onClick={sortReverse}>Flip Order</button>\n      <DraftNote taskId={selectedId} />                    {/* Bug #4? */}\n    </>\n  );\n}"
+      },
+      {
+        "heading": "Micro-Project — Week 1 Combo Build (5–10 Min)",
+        "type": "markdown",
+        "body": "Refactor **`BuggyTaskBoard`** into a rock-solid **`TaskBoard<T extends { id: string; title: string }>`**:\n\n1. Initialize `query` to `\"\"` and `sortDir` to `\"asc\" | \"desc\"` (`useState`).\n2. Delete `visible` state and the entire `useEffect` — derive `visible` during render using `.filter(...).toSorted(...)`.\n3. Add a **Clear & Focus** button wired to a React 19 `ref` prop on `<SearchInput />`.\n4. Pass **`key={selectedId}`** to `<DraftNote />` so switching tasks resets the unsaved draft cleanly in one render.\n5. Compare your refactor against the complete clean solution in **Q&A #1**!"
+      },
+      {
+        "heading": "Quick Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "Before peeking at Q&A #1, score yourself **`X/4`**: **What are Bugs #1, #2, #3, and #4 in `BuggyTaskBoard`?** *(Bonus: what happens if you run `setCount(count + 1)` three times inside one click handler?)* Reply with your score, `\"done\"`, or a doubt!"
+      }
+    ],
+    "qa": [
+      {
+        "question": "PR Review Answer Key (Bugs #1–#4) + complete clean generic TaskBoard solution",
+        "answer": "**Bug #1:** `useState<string>()` starts `undefined` (uncontrolled → controlled warning) → use `useState(\"\")`. **Bug #2:** Redundant `visible` state + `useEffect` causes double renders & stale flashes → compute `visible` as a plain `const` during render! **Bug #3:** `visible.reverse(); setVisible(visible);` mutates in place so `Object.is` is `true` and React skips re-rendering → flip a `sortDir` state and use ES2023 `.toSorted()` / `.toReversed()`. **Bug #4:** Missing `key={selectedId}` on `<DraftNote />` keeps the previous task's draft when switching!",
+        "example": "A clean generic `TaskBoard` combining Days 1–6 with zero `useEffect` calls, immutable sorting, React 19 `ref` prop, and `key` reset.",
+        "lang": "tsx",
+        "code": "import { useRef, useState, type Ref } from \"react\";\n\ntype BaseTask = { id: string; title: string };\n\nfunction SearchInput({\n  value,\n  onChange,\n  ref,\n}: {\n  value: string;\n  onChange: (next: string) => void;\n  ref?: Ref<HTMLInputElement>;\n}) {\n  return <input ref={ref} value={value} onChange={(e) => onChange(e.target.value)} />;\n}\n\nexport function TaskBoard<T extends BaseTask>({ tasks }: { tasks: T[] }) {\n  const [query, setQuery] = useState(\"\");                      // Fix #1\n  const [sortDir, setSortDir] = useState<\"asc\" | \"desc\">(\"asc\");\n  const [selectedId, setSelectedId] = useState(tasks[0]?.id ?? \"\");\n  const inputRef = useRef<HTMLInputElement>(null);\n\n  // Fix #2 & #3: derived during render + immutable .toSorted()\n  const q = query.trim().toLowerCase();\n  const visible = tasks\n    .filter((t) => t.title.toLowerCase().includes(q))\n    .toSorted((a, b) =>\n      sortDir === \"asc\"\n        ? a.title.localeCompare(b.title)\n        : b.title.localeCompare(a.title)\n    );\n\n  function handleReset() {\n    setQuery(\"\");\n    inputRef.current?.focus();\n  }\n\n  return (\n    <section>\n      <SearchInput ref={inputRef} value={query} onChange={setQuery} />\n      <button onClick={handleReset}>Clear</button>\n      <button onClick={() => setSortDir((d) => (d === \"asc\" ? \"desc\" : \"asc\"))}>\n        Sort: {sortDir}\n      </button>\n      <ul>\n        {visible.map((task) => (\n          <li key={task.id}>\n            <button onClick={() => setSelectedId(task.id)}>{task.title}</button>\n          </li>\n        ))}\n      </ul>\n      {/* Fix #4: key resets internal draft state cleanly */}\n      <DraftNote key={selectedId} taskId={selectedId} />\n    </section>\n  );\n}\n\nfunction DraftNote({ taskId }: { taskId: string }) {\n  const [draft, setDraft] = useState(\"\");\n  return <textarea value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={`Note for ${taskId}`} />;\n}",
+        "steps": [
+          "1. Initialize text state to `\"\"` so inputs stay controlled from render #1.",
+          "2. Store minimal source state (`query`, `sortDir`, `selectedId`) — never duplicate filtered/sorted arrays in `useState`.",
+          "3. Use `.toSorted()` and functional updaters (`d => d === \"asc\" ? \"desc\" : \"asc\"`) so updates stay immutable and batch-safe.",
+          "4. Pass `key={selectedId}` to child editors to wipe stale local state automatically."
+        ]
+      },
+      {
+        "question": "Quick Drill Bonus: Why does setCount(count + 1) x3 add only +1, and why does <T> fail in .tsx arrow functions?",
+        "answer": "Within one click handler, `count` is frozen at that render's **snapshot** (e.g., `0`), so `setCount(0 + 1)` three times queues `1, 1, 1` → result **`1`**. Using functional updaters **`setCount(n => n + 1)`** passes each queued state into the next → result **`3`**. And in `.tsx` files, `const id = <T>(x: T) => x` is parsed as a **JSX opening tag** — add a trailing comma **`<T,>`** or constraint `<T extends unknown>`!",
+        "example": "Fix both in 2 characters (`n => n + 1` and `<T,>`).",
+        "lang": "tsx",
+        "code": "// Snapshot trap vs functional updater:\n// ❌ setCount(count + 1); setCount(count + 1); setCount(count + 1); -> +1\n// ✅ setCount(n => n + 1); setCount(n => n + 1); setCount(n => n + 1); -> +3\n\n// TSX generic arrow syntax:\nconst firstItem = <T,>(items: readonly T[]): T | undefined => items[0];",
+        "steps": [
+          "1. Use `prev => ...` whenever the next state depends on the previous queued state.",
+          "2. Use `<T,>` (trailing comma) or a `function foo<T>()` declaration inside `.tsx` files."
+        ]
+      }
+    ]
+  },
+  {
     "id": "aws-day-7",
     "track": "aws",
     "day": 7,
