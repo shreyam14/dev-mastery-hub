@@ -350,6 +350,81 @@
   <script id="lessons-data" type="application/json">
 [
   {
+    "id": "coveo-day-7",
+    "track": "coveo",
+    "day": 7,
+    "phase": "Phase 1 · Weekly Combo & Debugging Drill",
+    "date": "2027-01-02",
+    "readTime": "5 min",
+    "level": "Beginner",
+    "cost": "",
+    "title": "Week 1 Combo Drill: Debug the 4-Bug Docs Portal",
+    "subtitle": "Combine Days 1–6 — diagnose 4 real Coveo incidents (schema, pipeline order, facets, security) in one triage drill.",
+    "nextUp": "Tomorrow (1:00 PM IST): Day 8 — Query Syntax Mastery (Field Queries, Wildcards & Boosting)",
+    "sections": [
+      {
+        "heading": "Yesterday's Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "**Day 6 Quick Check Answer:** **(1) Log Browser** first (did `2027-Pricing.pdf` crawl, convert, and index without errors?) → **(2) Content Browser** second (is it searchable with the right fields & **Permissions**?) → **(3) `debug=true` / Relevance Inspector** third (did the right pipeline, filter, or ranking rule hide it at query time?)."
+      },
+      {
+        "heading": "Why This Matters",
+        "type": "markdown",
+        "body": "Real enterprise search outages never announce which chapter they belong to. You inherit a portal where sorting looks crazy, rules vanish, clicks throw HTTP 400, and security flags a leak — **all on the same Friday afternoon**.\n\nToday pulls **Days 1–6** into a single **PR Review & Relevance Debugging Drill**."
+      },
+      {
+        "heading": "Core Concepts — Week 1 Map (Plus Gotcha)",
+        "type": "markdown",
+        "body": "- **Day 1:** `q` = user text · `aq` = dynamic filters · `cq` = cached static scope/tabs.\n- **Day 2:** Fields are lowercase, types are **immutable** (re-create to change `String` → `Double`).\n- **Day 3:** Pipelines show alphabetically in UI but evaluate **oldest-to-newest** by `position`.\n- **Day 4:** When `freezeCurrentValues: true`, `numberOfValues` **must equal** `currentValues.length`.\n- **Day 5:** Early-binding ACLs + Search Token `userIds` (`Search - Impersonate`) — **filters ≠ security**!\n- **Day 6:** **Log Browser** (index) vs **`debug=true` / `executionReport`** (query).\n\n> **Classic Combo Gotcha:** A bug looks like a *query-time* issue (`$100 < $20`) when the root cause actually happened at *index time* (field created as `String` on Day 1)!"
+      },
+      {
+        "heading": "Mini Snippet — The 4-Bug Docs Portal Request",
+        "type": "code",
+        "lang": "json",
+        "body": "// Incident payload shipped by a teammate — spot all 4 bugs!\n{\n  \"q\": \"sso @objecttype==\\\"Documentation\\\"\",      // Bug #1 (tab leaked into q!)\n  \"pipeline\": \"AAA_DocsV2\",                      // Expected, but DefaultDocs fires! (Bug #2)\n  \"sortCriteria\": \"@price ascending\",            // Field type is String: \"$100\" < \"$20\" (Bug #3)\n  \"facets\": [\n    {\n      \"facetId\": \"product-facet\",\n      \"field\": \"product\",\n      \"freezeCurrentValues\": true,\n      \"numberOfValues\": 8,                       // HTTP 400! currentValues has 2 items (Bug #4)\n      \"currentValues\": [\n        { \"value\": \"Platform\", \"state\": \"selected\" },\n        { \"value\": \"CLI\", \"state\": \"idle\" }\n      ]\n    }\n  ]\n}\n// Bonus security alarm: HR_Docs source is SHARED behind pipeline filter NOT @source==\"HR_Docs\"!"
+      },
+      {
+        "heading": "Micro-Project — Local TS Preflight Validator (5–10 Min)",
+        "type": "markdown",
+        "body": "No paid Coveo org needed! Write a tiny **`auditCoveoRequest(payload, fieldTypes)`** preflight function in TypeScript (`npx tsx` or console) that catches bugs *before* deployment:\n\n1. Reject any `q` containing `@` field syntax (suggest moving static filters to `cq`).\n2. For every facet with `freezeCurrentValues === true`, throw if `numberOfValues !== currentValues.length`.\n3. When `sortCriteria` starts with `@`, check `fieldTypes[field]`: warn if `\"String\"` for numeric/price fields or not marked `sortable`.\n4. Log a reminder whenever `debug === true` in `NODE_ENV === \"production\"`.\n\nTest it against the buggy JSON above and verify all checks trigger cleanly!"
+      },
+      {
+        "heading": "Quick Check",
+        "type": "callout",
+        "tone": "accent",
+        "body": "Score yourself **`X/4`** before opening **Q&A #1**: **Give the root cause + 1-line fix for Bugs #1, #2, #3, and #4** *(plus the 1-line fix for the `SHARED` `HR_Docs` leak!)*. Reply with your score, `\"done\"`, or a doubt!"
+      }
+    ],
+    "qa": [
+      {
+        "question": "Step-by-step Fix Guide: Resolve all 4 Docs Portal bugs + secure HR_Docs properly in Next.js + TS",
+        "answer": "**Bug #1:** Move `@objecttype==\"Documentation\"` from `q` into **`cq`** so Query Suggestions stay clean and RAM-cached. **Bug #2:** Give `AAA_DocsV2` a **mutually exclusive condition** (e.g., `Search Hub is DocsPortalV2`) and pin `searchHub` in the server-minted Search Token — never rely on alphabetical pipeline names! **Bug #3:** Field types are immutable, so create a new `Double`/`Integer` field (e.g., `price_num`) with **Sortable** enabled, map it, and rebuild the source. **Bug #4:** Set `numberOfValues: currentValues.length` whenever `freezeCurrentValues: true`. **Security bonus:** Remove `SHARED` visibility from `HR_Docs` — enforce early-binding item/source permissions + server-minted Search Tokens (`Search - Impersonate`).",
+        "example": "A clean production-ready request builder paired with server-side token enforcement fixing every Week 1 incident.",
+        "lang": "ts",
+        "code": "// Fixed client payload builder (zero tab pollution, safe facet freeze, numeric sort)\nexport function buildFixedRequest(opts: {\n  q: string;\n  currentValues: { value: string; state: \"idle\" | \"selected\"; preventAutoSelect: boolean }[];\n}) {\n  const freeze = opts.currentValues.length > 0;\n  return {\n    q: opts.q.trim(),                         // Fix #1: pure user text only\n    cq: '@objecttype==\"Documentation\"',       // Fix #1: static tab belongs in cq\n    searchHub: \"DocsPortalV2\",                // Fix #2: exclusive routing condition\n    sortCriteria: \"@price_num ascending\",     // Fix #3: Double/Integer sortable field\n    facets: [\n      {\n        facetId: \"product-facet\",\n        field: \"product\",\n        type: \"specific\",\n        freezeCurrentValues: freeze,\n        numberOfValues: freeze ? opts.currentValues.length : 8, // Fix #4\n        isFieldExpanded: true,\n        currentValues: opts.currentValues,\n      },\n    ],\n  };\n}\n\n// Server-only check (app/api/coveo/token/route.ts): pin searchHub + verified userIds\n// POST https://<ORG_ID>.org.coveo.com/rest/search/token  (key: Search - Impersonate)\nexport const tokenPayload = (verifiedEmail: string) => ({\n  userIds: [{ name: verifiedEmail, type: \"User\", provider: \"Email Security Provider\" }],\n  searchHub: \"DocsPortalV2\",\n  validFor: 3600000,\n});",
+        "steps": [
+          "1. Move static tab filters to `cq` and keep `q` strictly for what the user typed.",
+          "2. Pin `searchHub` inside the server-minted Search Token and route pipelines by exclusive conditions (not name order!).",
+          "3. Replace string-typed numeric sort fields (`price` → `price_num` as `Double`/`Integer`, Sortable = ON) and rebuild.",
+          "4. Sync `numberOfValues: currentValues.length` whenever `freezeCurrentValues: true` (or let Coveo Headless manage it).",
+          "5. Secure `HR_Docs` with real early-binding ACLs — remove reliance on `NOT @source==\"HR_Docs\"` pipeline filters."
+        ]
+      },
+      {
+        "question": "Cheat Sheet: Which Coveo tool do I open first for any Phase 1 symptom?",
+        "answer": "Match the symptom to the **exact layer** so you never waste time in the wrong screen: missing document → **Log Browser** (index failure?) then **Content Browser** (fields/permissions?); wrong pipeline or rule → **`debug=true` / Relevance Inspector** (`pipeline` + `executionReport`); user sees 0 restricted items → **Security Identities** + decoded Search Token `userIds`/`provider`; weird sort or facet error → **Fields** screen (type + Facet/Sortable checkboxes) + request JSON.",
+        "example": "Bookmark this 4-line triage flow for real support tickets and Coveo interviews.",
+        "lang": "json",
+        "code": "{\n  \"missing_doc\": \"Log Browser -> Content Browser -> debug=true\",\n  \"rule_not_firing\": \"debug=true -> check response.pipeline & executionReport.children\",\n  \"zero_secured_docs\": \"Security Identities -> match userIds.provider exactly\",\n  \"weird_sort_or_400\": \"Fields (type/sortable) + freezeCurrentValues length match\"\n}",
+        "steps": [
+          "1. Score 4/4? You're ready for Day 8 (Query Syntax Mastery)!",
+          "2. Want deeper practice on any Week 1 day? Reply `\"review <topic>\"` in chat."
+        ]
+      }
+    ]
+  },
+  {
     "id": "react-day-7",
     "track": "react",
     "day": 7,
